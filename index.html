@@ -183,6 +183,41 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.88rem;font-weight:600}
   .chip small{color:var(--ink2);font-weight:500}
+  /* clickable chips: reverse lookup */
+  button.chip-btn{font-family:inherit;text-align:left;min-height:44px;padding:8px 14px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+  button.chip-btn::after{content:"›";font-weight:800;color:var(--accent);font-size:1.05em;line-height:1}
+  button.chip-btn:hover,button.chip-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+  button.chip-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.chip-btn.active::after{color:var(--accent-ink)}
+  .chip-hint{margin:0 0 10px;font-size:.88rem;color:var(--ink2)}
+  .chip-hint strong{color:var(--accent)}
+  .sho-detail{margin-top:14px;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .sho-detail[hidden]{display:none}
+  .sho-detail .sd-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .sho-detail h3{margin:0;font-size:1.35rem;line-height:1.4}
+  .sho-detail .sd-id{font-size:.95rem;color:var(--ink2);font-weight:600;margin:2px 0 0}
+  .sho-detail .sd-close{flex:0 0 auto;background:var(--surface2);border:2px solid var(--line);border-radius:999px;width:44px;height:44px;min-height:44px;font-size:1.1rem;font-weight:800;color:var(--ink)}
+  .sho-detail h4{margin:16px 0 6px;font-size:.95rem;color:var(--accent)}
+  .sho-detail h4:first-of-type{margin-top:12px}
+  .sho-detail p{margin:0;font-size:.95rem;color:var(--ink2)}
+  .sho-detail ul{margin:0;padding-left:1.3em;font-size:.95rem}
+  .sho-detail ul li{margin:0 0 6px}
+  .sho-detail ul li .id{display:inline;font-size:.84rem}
+  .sho-detail .sd-hw{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:.92rem}
+  .sho-detail .sd-hw strong{color:var(--accent)}
+  .sho-detail .sd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .job-item{display:grid;gap:0}
+  .job-detail{background:var(--surface2);border:2px solid var(--accent);border-top:none;border-radius:0 0 12px 12px;padding:12px 14px;font-size:.92rem}
+  .job-detail[hidden]{display:none}
+  .job-detail h4{margin:10px 0 4px;font-size:.88rem;color:var(--accent)}
+  .job-detail h4:first-child{margin-top:0}
+  .job-detail p{margin:0;color:var(--ink2)}
+  .job-detail ul{margin:0;padding-left:1.3em}
+  .job-detail ul li{margin:0 0 4px}
+  .job-detail ul li .id{display:inline;font-size:.82rem}
+  .detail-btn{flex:0 0 auto;background:var(--surface);color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:8px 12px;font-weight:800;font-size:.84rem;min-height:44px;white-space:nowrap;cursor:pointer;font-family:inherit}
+  .detail-btn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+  @media (max-width:560px){ .job-row{flex-wrap:wrap} .job-row .jn{flex:1 1 100%} }
 
   /* ---------- HelloWork 440 master ---------- */
   .srcbox{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin:0 0 16px}
@@ -678,34 +713,36 @@
       </div>
       <div class="listcard">
         <h3>小分類 ＝ 仕事内容（51こ）</h3>
+        <p class="chip-hint"><strong>タップすると中身が出ます。</strong>「どんな仕事が、この職種に入るの？」が分かります。<span class="id">Ketuk salah satu untuk melihat pekerjaan apa saja yang masuk ke jenis itu.</span></p>
         <div class="chips">
-          <span class="chip">事務</span><span class="chip">経理</span><span class="chip">営業</span>
-          <span class="chip">企画</span><span class="chip">IT</span><span class="chip">管理</span>
-          <span class="chip">技術</span><span class="chip">製造</span><span class="chip">包装</span>
-          <span class="chip">建設・建築</span><span class="chip">倉庫・物流</span><span class="chip">運転・運輸</span>
-          <span class="chip">自動車・機械整備</span><span class="chip">清掃</span>
-          <span class="chip">飲食料品販売</span><span class="chip">日用品販売</span><span class="chip">アパレル販売</span>
-          <span class="chip">家電販売</span><span class="chip">雑貨販売</span><span class="chip">果物販売</span>
-          <span class="chip">飲食サービス</span><span class="chip">医療（医師）</span><span class="chip">医療（看護）</span>
-          <span class="chip">医療（助産師）</span><span class="chip">医療（薬剤）</span><span class="chip">医療（歯科）</span>
-          <span class="chip">福祉（介護）</span><span class="chip">福祉（保育）</span><span class="chip">専門（設計士）</span>
-          <span class="chip">専門（デザイナー）</span><span class="chip">専門（翻訳）</span><span class="chip">専門（研究）</span>
-          <span class="chip">専門（編集）</span><span class="chip">教育</span>
-          <span class="chip">農業（米）</span><span class="chip">農業（野菜）</span><span class="chip">農業（果物）</span>
-          <span class="chip">農業（香辛料）</span><span class="chip">農業（飲料原料）</span><span class="chip">農業（産業用作物）</span>
-          <span class="chip">畜産農業（養鶏）</span><span class="chip">畜産農業（養豚）</span><span class="chip">畜産農業（肉牛）</span>
-          <span class="chip">畜産農業（酪農）</span><span class="chip">林業</span><span class="chip">水産業</span>
-          <span class="chip">日雇い労働</span><span class="chip">理容・美容</span><span class="chip">警備</span>
-          <span class="chip">トラック運転</span><span class="chip">バス・タクシー運転</span>
+          <button type="button" class="chip chip-btn" data-sho="事務" aria-pressed="false">事務</button><button type="button" class="chip chip-btn" data-sho="経理" aria-pressed="false">経理</button><button type="button" class="chip chip-btn" data-sho="営業" aria-pressed="false">営業</button>
+          <button type="button" class="chip chip-btn" data-sho="企画" aria-pressed="false">企画</button><button type="button" class="chip chip-btn" data-sho="IT" aria-pressed="false">IT</button><button type="button" class="chip chip-btn" data-sho="管理" aria-pressed="false">管理</button>
+          <button type="button" class="chip chip-btn" data-sho="技術" aria-pressed="false">技術</button><button type="button" class="chip chip-btn" data-sho="製造" aria-pressed="false">製造</button><button type="button" class="chip chip-btn" data-sho="包装" aria-pressed="false">包装</button>
+          <button type="button" class="chip chip-btn" data-sho="建設・建築" aria-pressed="false">建設・建築</button><button type="button" class="chip chip-btn" data-sho="倉庫・物流" aria-pressed="false">倉庫・物流</button><button type="button" class="chip chip-btn" data-sho="運転・運輸" aria-pressed="false">運転・運輸</button>
+          <button type="button" class="chip chip-btn" data-sho="自動車・機械整備" aria-pressed="false">自動車・機械整備</button><button type="button" class="chip chip-btn" data-sho="清掃" aria-pressed="false">清掃</button>
+          <button type="button" class="chip chip-btn" data-sho="飲食料品販売" aria-pressed="false">飲食料品販売</button><button type="button" class="chip chip-btn" data-sho="日用品販売" aria-pressed="false">日用品販売</button><button type="button" class="chip chip-btn" data-sho="アパレル販売" aria-pressed="false">アパレル販売</button>
+          <button type="button" class="chip chip-btn" data-sho="家電販売" aria-pressed="false">家電販売</button><button type="button" class="chip chip-btn" data-sho="雑貨販売" aria-pressed="false">雑貨販売</button><button type="button" class="chip chip-btn" data-sho="果物販売" aria-pressed="false">果物販売</button>
+          <button type="button" class="chip chip-btn" data-sho="飲食サービス" aria-pressed="false">飲食サービス</button><button type="button" class="chip chip-btn" data-sho="医療（医師）" aria-pressed="false">医療（医師）</button><button type="button" class="chip chip-btn" data-sho="医療（看護）" aria-pressed="false">医療（看護）</button>
+          <button type="button" class="chip chip-btn" data-sho="医療（助産師）" aria-pressed="false">医療（助産師）</button><button type="button" class="chip chip-btn" data-sho="医療（薬剤）" aria-pressed="false">医療（薬剤）</button><button type="button" class="chip chip-btn" data-sho="医療（歯科）" aria-pressed="false">医療（歯科）</button>
+          <button type="button" class="chip chip-btn" data-sho="福祉（介護）" aria-pressed="false">福祉（介護）</button><button type="button" class="chip chip-btn" data-sho="福祉（保育）" aria-pressed="false">福祉（保育）</button><button type="button" class="chip chip-btn" data-sho="専門（設計士）" aria-pressed="false">専門（設計士）</button>
+          <button type="button" class="chip chip-btn" data-sho="専門（デザイナー）" aria-pressed="false">専門（デザイナー）</button><button type="button" class="chip chip-btn" data-sho="専門（翻訳）" aria-pressed="false">専門（翻訳）</button><button type="button" class="chip chip-btn" data-sho="専門（研究）" aria-pressed="false">専門（研究）</button>
+          <button type="button" class="chip chip-btn" data-sho="専門（編集）" aria-pressed="false">専門（編集）</button><button type="button" class="chip chip-btn" data-sho="教育" aria-pressed="false">教育</button>
+          <button type="button" class="chip chip-btn" data-sho="農業（米）" aria-pressed="false">農業（米）</button><button type="button" class="chip chip-btn" data-sho="農業（野菜）" aria-pressed="false">農業（野菜）</button><button type="button" class="chip chip-btn" data-sho="農業（果物）" aria-pressed="false">農業（果物）</button>
+          <button type="button" class="chip chip-btn" data-sho="農業（香辛料）" aria-pressed="false">農業（香辛料）</button><button type="button" class="chip chip-btn" data-sho="農業（飲料原料）" aria-pressed="false">農業（飲料原料）</button><button type="button" class="chip chip-btn" data-sho="農業（産業用作物）" aria-pressed="false">農業（産業用作物）</button>
+          <button type="button" class="chip chip-btn" data-sho="畜産農業（養鶏）" aria-pressed="false">畜産農業（養鶏）</button><button type="button" class="chip chip-btn" data-sho="畜産農業（養豚）" aria-pressed="false">畜産農業（養豚）</button><button type="button" class="chip chip-btn" data-sho="畜産農業（肉牛）" aria-pressed="false">畜産農業（肉牛）</button>
+          <button type="button" class="chip chip-btn" data-sho="畜産農業（酪農）" aria-pressed="false">畜産農業（酪農）</button><button type="button" class="chip chip-btn" data-sho="林業" aria-pressed="false">林業</button><button type="button" class="chip chip-btn" data-sho="水産業" aria-pressed="false">水産業</button>
+          <button type="button" class="chip chip-btn" data-sho="日雇い労働" aria-pressed="false">日雇い労働</button><button type="button" class="chip chip-btn" data-sho="理容・美容" aria-pressed="false">理容・美容</button><button type="button" class="chip chip-btn" data-sho="警備" aria-pressed="false">警備</button>
+          <button type="button" class="chip chip-btn" data-sho="トラック運転" aria-pressed="false">トラック運転</button><button type="button" class="chip chip-btn" data-sho="バス・タクシー運転" aria-pressed="false">バス・タクシー運転</button>
         </div>
       </div>
     </div>
+    <div class="sho-detail" id="shoDetail" hidden aria-live="polite"></div>
   </section>
 
   <!-- ================= JOB LIST TABLE (copyable) ================= -->
   <section id="jobListSection">
     <h2>該当する職種の一覧表です。</h2>
-    <p class="sub">チャートで出てくる小分類51こ、全部の一覧です。履歴書に書くときは、この日本語の名前をそのまま使います。各行の「日本語コピー」を押すと、日本語の職種名だけがコピーできます。<span class="id" style="display:inline">Daftar lengkap 51 jenis pekerjaan dari bagan. Tekan "Salin JP" di setiap baris untuk menyalin nama pekerjaannya dalam bahasa Jepang saja.</span></p>
+    <p class="sub">チャートで出てくる小分類51こ、全部の一覧です。履歴書に書くときは、この日本語の名前をそのまま使います。各行の「中身を見る」を押すと、その職種に当てはまる具体的な仕事が出ます。「日本語コピー」を押すと、日本語の職種名だけがコピーできます。<span class="id" style="display:inline">Daftar lengkap 51 jenis pekerjaan dari bagan. Tekan "Salin JP" di setiap baris untuk menyalin nama pekerjaannya dalam bahasa Jepang saja.</span></p>
     <div class="job-tools">
       <input type="search" id="jobSearch" placeholder="職種を探す（例：販売、農業、介護）/ Cari jenis pekerjaan" aria-label="職種一覧を検索" />
     </div>
@@ -882,6 +919,82 @@
     "トラック運転":"トラックを運転して、荷物や物を運ぶ仕事だから。人を運ぶ仕事ではありません。",
     "バス・タクシー運転":"バスやタクシーを運転して、人を運ぶ仕事だから。荷物を運ぶトラックとは分けます。"
   };
+
+
+  /* ---------- reverse lookup: what work belongs to each small category ---------- */
+  var SHO_EXAMPLES = {
+    "事務":[["受付・電話対応をした","書類や名簿をパソコンで入力した","コピーや書類整理をした"],["Resepsionis & menjawab telepon","Menginput dokumen / daftar di komputer","Fotokopi & merapikan dokumen"]],
+    "経理":[["毎日の売上や支出を帳簿につけた","給料や請求書の計算をした","お金の出し入れを記録した"],["Mencatat penjualan & pengeluaran harian","Menghitung gaji / tagihan","Mencatat keluar-masuk uang"]],
+    "営業":[["お客さんの会社を回って商品をすすめた","注文を取ってくる外回りの仕事をした"],["Keliling ke klien menawarkan produk","Mencari pesanan di luar kantor"]],
+    "企画":[["イベントやキャンペーンの計画を立てた","アンケートを集めて企画書を作った"],["Membuat rencana acara / kampanye","Mengumpulkan survei & membuat proposal"]],
+    "IT":[["プログラムを書いた","会社のパソコンやネットワークを管理した","システムの不具合を直した"],["Menulis program","Mengelola komputer / jaringan kantor","Memperbaiki gangguan sistem"]],
+    "管理":[["部下のシフトや仕事の進み具合をまとめた","チームや現場全体を管理した"],["Mengatur shift & progres tim","Mengelola tim / tempat kerja"]],
+    "技術":[["機械や電気設備の点検・調整をした","自動車部品の整備をフルタイムでした","図面をもとに専門技術で作業した"],["Memeriksa & menyetel mesin / listrik","Merawat suku cadang mobil full-time","Bekerja dengan keahlian teknik"]],
+    "製造":[["工場で服を縫って作った","食品を加工ラインで作った","部品を組み立てて製品を作った"],["Menjahit pakaian di pabrik","Membuat makanan di lini produksi","Merakit komponen menjadi produk"]],
+    "包装":[["製品を袋や箱に入れた","ラベルやシールを貼った","出荷用に梱包した"],["Memasukkan produk ke kantong / kotak","Menempel label / stiker","Mengemas untuk pengiriman"]],
+    "建設・建築":[["大工として家を建てた","現場でブロック積み・タイル張りをした","配管や内装の工事をした"],["Membangun rumah sebagai tukang kayu","Pasang bata / keramik di proyek","Pengerjaan pipa / interior"]],
+    "倉庫・物流":[["倉庫で荷物をしまった・出した","フォークリフトで荷物を運んだ","出荷の準備や検品をした"],["Menyimpan / mengeluarkan barang di gudang","Mengangkat barang dengan forklift","Menyiapkan pengiriman & memeriksa barang"]],
+    "運転・運輸":[["送迎車で人を運んだ","バイクで配達した","トラック・バス以外の運転全般"],["Mengantar-jemput orang dengan mobil","Mengantar paket dengan motor","Mengemudi selain truk / bus"]],
+    "自動車・機械整備":[["自分のベンケルでバイクや車を直した","機械の修理・整備をした"],["Memperbaiki motor / mobil di bengkel sendiri","Memperbaiki & merawat mesin"]],
+    "清掃":[["ビルやホテルの部屋を掃除した","道路や公園の清掃をした","ゴミ収集をした"],["Membersihkan gedung / kamar hotel","Membersihkan jalan / taman","Mengumpulkan sampah"]],
+    "飲食料品販売":[["市場でキュウリや野菜を売った","カートで飲み物を売って歩いた","食料品店でレジをした"],["Menjual mentimun / sayur di pasar","Berjualan minuman dengan gerobak","Kasir di toko makanan"]],
+    "日用品販売":[["文房具店で消しゴムやノートを売った","洗剤や石けんを売った","日用品店でレジをした"],["Menjual penghapus / buku di toko alat tulis","Menjual deterjen / sabun","Kasir di toko kebutuhan harian"]],
+    "アパレル販売":[["服屋でシャツやドレスを売った","靴やバッグなど服飾を売った"],["Menjual kemeja / gaun di toko pakaian","Menjual sepatu / tas & fesyen"]],
+    "家電販売":[["テレビや冷蔵庫を売った","扇風機やスマホを売った"],["Menjual TV / kulkas","Menjual kipas angin / HP"]],
+    "雑貨販売":[["コンビニでレジと品出しをした","いろいろな種類の物を売る店で働いた"],["Kasir & menata barang di minimarket","Bekerja di toko serba ada"]],
+    "果物販売":[["果物だけを仕入れて売った","市場でマンゴーやバナナだけを売った"],["Kulakan & menjual buah saja","Menjual mangga / pisang saja di pasar"]],
+    "飲食サービス":[["レストランで料理を作った","ウエイターとして料理を運んだ","注文を聞いて接客した"],["Memasak di restoran","Mengantar makanan sebagai pelayan","Menerima pesanan & melayani tamu"]],
+    "医療（医師）":[["病院で診察や治療をした医師の仕事"],["Dokter yang memeriksa & mengobati pasien"]],
+    "医療（看護）":[["病院で患者さんの看護をした","注射や検温など看護師の仕事をした"],["Merawat pasien di rumah sakit","Pekerjaan perawat: suntik, cek suhu, dll."]],
+    "医療（助産師）":[["出産の介助をした","妊婦さんのケアをした"],["Membantu persalinan","Merawat ibu hamil"]],
+    "医療（薬剤）":[["薬局で薬を調剤した","薬の説明をした薬剤師の仕事"],["Meracik obat di apotek","Apoteker yang menjelaskan obat"]],
+    "医療（歯科）":[["歯の治療をした歯科医師の仕事","歯科医院で診療した"],["Dokter gigi yang mengobati gigi","Praktik di klinik gigi"]],
+    "福祉（介護）":[["お年寄りの食事や入浴の介助をした","施設で介護をした","家に訪問して介護した"],["Membantu lansia makan / mandi","Merawat di fasilitas lansia","Perawatan kunjungan ke rumah"]],
+    "福祉（保育）":[["保育園で子どもの世話をした","幼稚園で子どもを見た"],["Mengasuh anak di tempat penitipan","Mengasuh anak di TK"]],
+    "専門（設計士）":[["建物の設計図を描いた","建築の設計をした"],["Menggambar desain bangunan","Merancang arsitektur"]],
+    "専門（デザイナー）":[["ポスターやロゴのデザインを作った","服や商品のデザインをした"],["Membuat desain poster / logo","Mendesain pakaian / produk"]],
+    "専門（翻訳）":[["文章や書類を翻訳した","通訳として言葉を訳した"],["Menerjemahkan teks / dokumen","Menerjemahkan lisan"]],
+    "専門（研究）":[["大学や研究所で実験や調査をした","データを分析して研究した"],["Eksperimen / survei di universitas / lab","Menganalisis data untuk penelitian"]],
+    "専門（編集）":[["本や記事の文章を直した・まとめた","雑誌や動画の編集をした"],["Menyunting tulisan buku / artikel","Mengedit majalah / video"]],
+    "教育":[["学校で授業を教えた","塾で勉強を教えた","語学を教えた"],["Mengajar di sekolah","Mengajar di tempat les","Mengajar bahasa"]],
+    "農業（米）":[["田んぼで稲を植えて、米を収穫した"],["Menanam padi di sawah & memanen beras"]],
+    "農業（野菜）":[["畑でキュウリやトマトを育てた","キャベツなどの野菜を栽培した"],["Menanam mentimun / tomat di kebun","Membudidayakan sayur seperti kubis"]],
+    "農業（果物）":[["ミカンやマンゴーの木を育てて収穫した","バナナを栽培した"],["Menanam pohon jeruk / mangga & memanen","Membudidayakan pisang"]],
+    "農業（香辛料）":[["クローブ（cengkeh）を育てた","こしょうやシナモンを栽培した"],["Menanam cengkeh","Membudidayakan lada / kayu manis"]],
+    "農業（飲料原料）":[["コーヒーの木を育てて豆を収穫した","茶やカカオを栽培した"],["Menanam kopi & memanen bijinya","Membudidayakan teh / kakao"]],
+    "農業（産業用作物）":[["ゴムの木を育てた","パーム（sawit）やタバコを栽培した"],["Menanam pohon karet","Membudidayakan sawit / tembakau"]],
+    "畜産農業（養鶏）":[["鶏を育てて卵を集めた","肉用の鶏を飼育した"],["Membesarkan ayam & mengumpulkan telur","Memelihara ayam pedaging"]],
+    "畜産農業（養豚）":[["豚を育てて出荷した","豚小屋で飼育した"],["Membesarkan babi hingga dijual","Memelihara babi di kandang"]],
+    "畜産農業（肉牛）":[["肉用の牛を育てて太らせた"],["Membesarkan sapi untuk daging"]],
+    "畜産農業（酪農）":[["乳牛を育てて牛乳を搾った","牛乳を売るために牛を飼った"],["Membesarkan sapi perah & memerah susu","Memelihara sapi untuk dijual susunya"]],
+    "林業":[["山で木を植えた・切った","木材を運び出した"],["Menanam / menebang pohon di hutan","Mengangkut kayu"]],
+    "水産業":[["海で魚をとった","池で魚を養殖した","貝や海藻を採った"],["Menangkap ikan di laut","Budidaya ikan di kolam","Mengambil kerang / rumput laut"]],
+    "日雇い労働":[["1日単位で雇われて力仕事をした","単発の荷運びや現場作業をした"],["Dipekerjakan harian untuk kerja fisik","Kerja lepas: angkut barang / proyek harian"]],
+    "理容・美容":[["美容室で髪を切った・整えた","エステやネイルをした","サロンで美容の手入れをした"],["Memotong / menata rambut di salon","Estetika / perawatan kuku","Perawatan kecantikan di salon"]],
+    "警備":[["ビルの入り口で警備した","夜間に巡回して安全を守った","駐車場で誘導しながら警備した"],["Menjaga pintu masuk gedung","Patroli malam menjaga keamanan","Menjaga & mengatur area parkir"]],
+    "トラック運転":[["トラックで荷物を配達した","ダンプで土砂を運んだ"],["Mengantar barang dengan truk","Mengangkut tanah dengan dump truck"]],
+    "バス・タクシー運転":[["バスを運転して乗客を運んだ","タクシーでお客さんを送迎した"],["Mengemudikan bus mengantar penumpang","Mengantar penumpang dengan taksi"]]
+  };
+  function shoExamplesHTML(name){
+    var ex = SHO_EXAMPLES[name];
+    if(!ex) return "";
+    var h = '<h4>たとえば、こんな仕事が入ります / Contoh pekerjaan yang masuk</h4><ul>';
+    ex[0].forEach(function(jp, i){
+      h += '<li>' + jp + (ex[1][i] ? ' <span class="id">' + ex[1][i] + '</span>' : '') + '</li>';
+    });
+    return h + '</ul>';
+  }
+  function shoWhyHTML(name){
+    var w = WHY[name] || "";
+    if(!w) return "";
+    return '<h4>どんな仕事か / Pekerjaan seperti apa</h4><p>' + w + '</p>';
+  }
+  function shoHwHTML(name){
+    var hw = (typeof HW_MAP !== "undefined") ? HW_MAP[name] : null;
+    if(!hw) return "";
+    var note = (typeof HW_NOTE !== "undefined" && HW_NOTE[name]) ? HW_NOTE[name] : "";
+    return '<h4>公式分類（ハローワーク）/ Klasifikasi resmi</h4><p class="sd-hw"><strong>' + hw[0] + ' ' + hw[1] + '</strong>' + (note ? '<br>' + note : '') + '</p>';
+  }
 
   /* ---------- state & steps ---------- */
   var state = { dai:null, sho:null, dashNote:null };
@@ -1465,7 +1578,8 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
         var hay = (name + " " + idn + " " + (hw ? hw[0]+" "+hw[1] : "")).toLowerCase();
         if(q && hay.indexOf(q) === -1) return;
         shown++;
-        rows += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+'</div><div class="idn">'+escHtml(idn)+'</div>'+(hw ? '<div class="hwcode">公式 '+escHtml(hw[0])+' '+escHtml(hw[1])+'</div>' : '')+'</div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div>';
+        var detailInner = shoWhyHTML(name) + shoExamplesHTML(name) + shoHwHTML(name);
+        rows += '<div class="job-item"><div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+'</div><div class="idn">'+escHtml(idn)+'</div>'+(hw ? '<div class="hwcode">公式 '+escHtml(hw[0])+' '+escHtml(hw[1])+'</div>' : '')+'</div><button class="detail-btn job-detail-btn" type="button" aria-expanded="false">中身を見る</button><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div><div class="job-detail" hidden>'+detailInner+'</div></div>';
       });
       if(rows) html += '<div class="job-group"><h3>'+escHtml(g.title)+'</h3><div class="job-rows">'+rows+'</div></div>';
     });
@@ -1486,8 +1600,51 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
   renderJobList();
   renderDaiList();
   if(jobListWrap) jobListWrap.addEventListener("click", function(e){
+    var db = e.target.closest ? e.target.closest(".job-detail-btn") : null;
+    if(db){
+      var item = db.closest(".job-item");
+      var det = item ? item.querySelector(".job-detail") : null;
+      if(det){
+        var willOpen = det.hidden;
+        det.hidden = !willOpen;
+        db.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        db.textContent = willOpen ? "中身を閉じる" : "中身を見る";
+      }
+      return;
+    }
     var b = e.target.closest ? e.target.closest(".job-copy") : null; if(!b) return;
     if(window.__copyGeneric) window.__copyGeneric(b.getAttribute("data-copy")||"", b);
+  });
+
+  /* ---------- chips reverse lookup panel ---------- */
+  var shoDetailEl = document.getElementById("shoDetail");
+  var activeChip = null;
+  function closeShoDetail(){
+    if(shoDetailEl){ shoDetailEl.hidden = true; shoDetailEl.innerHTML = ""; }
+    if(activeChip){ activeChip.classList.remove("active"); activeChip.setAttribute("aria-pressed","false"); activeChip = null; }
+  }
+  function openShoDetail(name, chip){
+    if(!shoDetailEl) return;
+    if(activeChip === chip){ closeShoDetail(); return; }
+    if(activeChip){ activeChip.classList.remove("active"); activeChip.setAttribute("aria-pressed","false"); }
+    activeChip = chip;
+    if(chip){ chip.classList.add("active"); chip.setAttribute("aria-pressed","true"); }
+    var idn = SHO_ID[name] || "";
+    shoDetailEl.innerHTML =
+      '<div class="sd-head"><div><h3>' + escHtml(name) + '</h3><p class="sd-id">' + escHtml(idn) + '</p></div>' +
+      '<button type="button" class="sd-close" aria-label="閉じる / Tutup">×</button></div>' +
+      shoWhyHTML(name) + shoExamplesHTML(name) + shoHwHTML(name) +
+      '<div class="sd-actions"><button type="button" class="copy-jp sd-copy" data-copy="' + escHtml(name) + '">日本語コピー</button></div>';
+    shoDetailEl.hidden = false;
+    shoDetailEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  document.querySelectorAll(".chip-btn[data-sho]").forEach(function(chip){
+    chip.addEventListener("click", function(){ openShoDetail(chip.getAttribute("data-sho"), chip); });
+  });
+  if(shoDetailEl) shoDetailEl.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest(".sd-close")){ closeShoDetail(); return; }
+    var cb = e.target.closest ? e.target.closest(".sd-copy") : null;
+    if(cb && window.__copyGeneric) window.__copyGeneric(cb.getAttribute("data-copy")||"", cb);
   });
   if(daiListWrap) daiListWrap.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest(".job-copy") : null; if(!b) return;
