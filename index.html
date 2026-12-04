@@ -128,6 +128,29 @@
   .writebox .lab{font-size:.8rem;font-weight:800;color:var(--accent);letter-spacing:.06em}
   .writebox .val{font-size:1.2rem;font-weight:800}
   .copied{font-size:.85rem;color:var(--accent);font-weight:700;min-height:1.4em;margin:4px 0 0}
+  .btn.jp{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+  /* job list table with Japanese copy */
+  .job-tools{margin:0 0 12px}
+  .job-tools input[type="search"]{width:100%;min-height:52px;font:inherit;font-size:1rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 14px}
+  .job-tools input[type="search"]:focus{border-color:var(--accent);outline:none}
+  .job-count{font-size:.92rem;color:var(--ink2);margin:0 0 10px}
+  .job-count strong{color:var(--ink)}
+  .job-group{margin:0 0 18px}
+  .job-group>h3{margin:0 0 8px;font-size:1rem;color:var(--accent)}
+  .job-rows{display:grid;gap:6px}
+  .job-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+  .job-row .jn{flex:1;min-width:0}
+  .job-row .jp{font-weight:800;font-size:1rem;line-height:1.4;word-break:break-word}
+  .job-row .idn{font-size:.84rem;color:var(--ink2);line-height:1.4;word-break:break-word}
+  .job-row .hwcode{font-size:.78rem;color:var(--accent);font-weight:700}
+  .copy-jp{flex:0 0 auto;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);border-radius:999px;padding:8px 13px;font-weight:800;font-size:.84rem;min-height:44px;white-space:nowrap}
+  .copy-jp.done{background:var(--good-bg);color:var(--accent)}
+  .copy-small{flex:0 0 auto;background:var(--surface);color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:5px 10px;font-weight:800;font-size:.76rem;min-height:36px;white-space:nowrap;cursor:pointer;font-family:inherit}
+  .copy-small.done{background:var(--accent);color:var(--accent-ink)}
+  .hw-list li{align-items:center}
+  .hw-list li .hw-name{flex:1;min-width:0}
+  .case .ans .copy-jp{margin-top:10px}
+  @media (max-width:560px){ .job-row{padding:10px} .copy-jp{padding:8px 11px;font-size:.82rem} }
 
   /* ---------- sections ---------- */
   section{margin:0 0 34px}
@@ -679,6 +702,22 @@
     </div>
   </section>
 
+  <!-- ================= JOB LIST TABLE (copyable) ================= -->
+  <section id="jobListSection">
+    <h2>該当する職種の一覧表です。</h2>
+    <p class="sub">チャートで出てくる小分類51こ、全部の一覧です。履歴書に書くときは、この日本語の名前をそのまま使います。各行の「日本語コピー」を押すと、日本語の職種名だけがコピーできます。<span class="id" style="display:inline">Daftar lengkap 51 jenis pekerjaan dari bagan. Tekan "Salin JP" di setiap baris untuk menyalin nama pekerjaannya dalam bahasa Jepang saja.</span></p>
+    <div class="job-tools">
+      <input type="search" id="jobSearch" placeholder="職種を探す（例：販売、農業、介護）/ Cari jenis pekerjaan" aria-label="職種一覧を検索" />
+    </div>
+    <p class="job-count" id="jobCount"></p>
+    <div id="jobListWrap"></div>
+    <div class="listcard" style="margin-top:14px">
+      <h3>大分類の一覧（12こ）— 日本語コピー付き</h3>
+      <p style="margin:0 0 10px;font-size:.9rem;color:var(--ink2)">大分類だけをコピーしたいときはこちら。状態の8つは、小分類と月収に「ー」と書きます。<span class="id">Untuk menyalin kelompok besar saja. 8 status ditulis "ー" untuk jenis pekerjaan dan penghasilan.</span></p>
+      <div class="job-rows" id="daiListWrap"></div>
+    </div>
+  </section>
+
   <!-- ================= HELLOWORK 440 MASTER ================= -->
   <section id="hwMaster">
     <h2>フル版：公式の全440種から探す。</h2>
@@ -1153,26 +1192,33 @@
       '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>'+
       '<p class="copied" id="copiedMsg"></p>'+
       '<div class="wiz-nav" style="margin-top:8px">'+
+      '<button class="btn jp" id="copyJpBtn" type="button">日本語だけコピー</button>'+
       '<button class="btn primary" id="copyBtn" type="button">コピーする / Salin</button>'+
       '<button class="btn" id="againBtn" type="button">別の仕事も調べる / Cek pekerjaan lain</button></div>';
-    return {html:html, copyText:fullJp + " / " + fullId};
+    return {html:html, copyText:fullJp + " / " + fullId, jpText:fullJp};
   }
 
-  function wireResult(copyText){
+  function copyTextToClipboard(text, doneMsg){
+    var msg = document.getElementById("copiedMsg");
+    function done(){ if(msg) msg.textContent = doneMsg || "コピーしました ✓ / Berhasil disalin"; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ if(msg) msg.textContent = text; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  function wireResult(copyText, jpText){
     var copyBtn = document.getElementById("copyBtn");
-    copyBtn.addEventListener("click", function(){
-      var msg = document.getElementById("copiedMsg");
-      function done(){ msg.textContent = "コピーしました ✓ / Berhasil disalin"; }
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(copyText).then(done, function(){ fallback(); });
-      } else { fallback(); }
-      function fallback(){
-        var ta = document.createElement("textarea");
-        ta.value = copyText; document.body.appendChild(ta); ta.select();
-        try{ document.execCommand("copy"); done(); }catch(e){ msg.textContent = copyText; }
-        document.body.removeChild(ta);
-      }
-    });
+    if(copyBtn) copyBtn.addEventListener("click", function(){ copyTextToClipboard(copyText, "コピーしました ✓ / Berhasil disalin"); });
+    var jpBtn = document.getElementById("copyJpBtn");
+    if(jpBtn && jpText) jpBtn.addEventListener("click", function(){ copyTextToClipboard(jpText, "日本語をコピーしました ✓ / Bahasa Jepang disalin: " + jpText); });
+    var hwBtn = document.getElementById("copyHwBtn");
+    if(hwBtn) hwBtn.addEventListener("click", function(){ copyTextToClipboard(hwBtn.getAttribute("data-copy")||"", "公式分類の日本語をコピーしました ✓"); });
     document.getElementById("againBtn").addEventListener("click", reset);
   }
 
@@ -1239,11 +1285,12 @@
       var hwHtml = '<div class="hwbox"><span class="lab">公式分類（ハローワーク）では / Dalam klasifikasi resmi Hello Work</span><br>'+
         '<span class="val">'+hw[0]+' '+hw[1]+'</span>'+
         (note ? '<p>'+note+'</p>' : '')+
-        '<p>もっと細かく探すときは、このページ下の「フル版：公式の全440種」を見てください。<span class="id">Kalau mau lebih rinci, lihat "Versi lengkap: 440 jenis resmi" di bawah halaman ini.</span></p></div>';
+        '<p>もっと細かく探すときは、このページ下の「フル版：公式の全440種」を見てください。<span class="id">Kalau mau lebih rinci, lihat "Versi lengkap: 440 jenis resmi" di bawah halaman ini.</span></p>'+
+        '<p style="margin-top:10px"><button class="copy-small" id="copyHwBtn" type="button" data-copy="'+hw[0]+' '+hw[1]+'">日本語コピー</button></p></div>';
       html = html.replace('<p class="copied"', hwHtml + '<p class="copied"');
     }
     stage.innerHTML = html;
-    wireResult(r.copyText);
+    wireResult(r.copyText, r.jpText);
   }
 
   function renderDashResult(){
@@ -1255,6 +1302,7 @@
       (state.dashNote ? "（" + state.dashNote + "）" : "") +
       "<span class='id'>Kelompok besar ini adalah status, bukan pekerjaan, jadi bagan selesai di sini. Jenis pekerjaan tidak dipilih — tulis ー, penghasilan bulanan juga ー.</span>";
     var copyText = daiJp + "（" + daiId + "）／職種：ー／月収：ー";
+    var jpText = daiJp + "／職種：ー／月収：ー";
     var html =
       '<span class="result-badge">判定結果 ／ HASIL — ここで終わり</span>'+
       '<p class="result-main">'+daiJp+' <span class="paren">／ 小分類は「ー」</span></p>'+
@@ -1266,10 +1314,11 @@
       '<div class="dashline"><span class="k">月収</span><span class="v">ー</span></div></div>'+
       '<p class="copied" id="copiedMsg"></p>'+
       '<div class="wiz-nav" style="margin-top:8px">'+
+      '<button class="btn jp" id="copyJpBtn" type="button">日本語だけコピー</button>'+
       '<button class="btn primary" id="copyBtn" type="button">コピーする / Salin</button>'+
       '<button class="btn" id="againBtn" type="button">別の人も調べる / Cek orang lain</button></div>';
     stage.innerHTML = html;
-    wireResult(copyText);
+    wireResult(copyText, jpText);
   }
   function renderSimpleResult(){ renderDashResult(); }
 
@@ -1361,7 +1410,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
       Object.keys(byChu).sort().forEach(function(m){
         html += '<div class="hw-chu"><h4><span class="ccode">'+m+'</span> '+hwEsc(HW_CHU[m]||"")+'</h4><ul class="hw-list">';
         byChu[m].forEach(function(it){
-          html += '<li><span class="code">'+it.c+'</span><span>'+hwEsc(it.n)+'</span></li>';
+          html += '<li><span class="code">'+it.c+'</span><span class="hw-name">'+hwEsc(it.n)+'</span><button class="copy-small hw-copy" type="button" data-copy="'+hwEsc(it.c+' '+it.n)+'">日本語コピー</button></li>';
         });
         html += '</ul></div>';
       });
@@ -1372,6 +1421,87 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
   hwSearchEl.addEventListener("input", hwRender);
   hwDaiEl.addEventListener("change", hwRender);
   hwRender();
+  hwResultsEl.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".hw-copy") : null;
+    if(!b) return;
+    var text = b.getAttribute("data-copy") || "";
+    copyGeneric(text, b);
+  });
+  function copyGeneric(text, btn){
+    function done(){ if(btn){ var old=btn.textContent; btn.textContent="コピー済み ✓"; btn.classList.add("done"); setTimeout(function(){ btn.textContent=old; btn.classList.remove("done"); },1600); } }
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(err){} document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+  }
+  window.__copyGeneric = copyGeneric;
+
+  /* ---------- Job list table (51 + dai 12) with Japanese copy ---------- */
+  var JOB_GROUPS = [
+    {title:"事務・企画・専門", items:["事務","経理","営業","企画","IT","管理","技術","専門（設計士）","専門（デザイナー）","専門（翻訳）","専門（研究）","専門（編集）","教育"]},
+    {title:"作る・建てる・運ぶ・掃除", items:["製造","包装","建設・建築","倉庫・物流","運転・運輸","自動車・機械整備","清掃","日雇い労働"]},
+    {title:"販売・飲食", items:["飲食料品販売","日用品販売","アパレル販売","家電販売","雑貨販売","果物販売","飲食サービス"]},
+    {title:"医療・福祉", items:["医療（医師）","医療（看護）","医療（助産師）","医療（薬剤）","医療（歯科）","福祉（介護）","福祉（保育）"]},
+    {title:"農業・畜産・林業・水産業", items:["農業（米）","農業（野菜）","農業（果物）","農業（香辛料）","農業（飲料原料）","農業（産業用作物）","畜産農業（養鶏）","畜産農業（養豚）","畜産農業（肉牛）","畜産農業（酪農）","林業","水産業"]},
+    {title:"理容・美容／警備／運転（専門）", items:["理容・美容","警備","トラック運転","バス・タクシー運転"]}
+  ];
+  var jobSearchEl = document.getElementById("jobSearch");
+  var jobListWrap = document.getElementById("jobListWrap");
+  var jobCountEl = document.getElementById("jobCount");
+  var daiListWrap = document.getElementById("daiListWrap");
+  function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function renderJobList(){
+    if(!jobListWrap) return;
+    var q = jobSearchEl ? (jobSearchEl.value||"").trim().toLowerCase() : "";
+    var total = 0, shown = 0;
+    var html = "";
+    JOB_GROUPS.forEach(function(g){
+      var rows = "";
+      g.items.forEach(function(name){
+        total++;
+        var idn = SHO_ID[name] || "";
+        var hw = HW_MAP[name];
+        var hay = (name + " " + idn + " " + (hw ? hw[0]+" "+hw[1] : "")).toLowerCase();
+        if(q && hay.indexOf(q) === -1) return;
+        shown++;
+        rows += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+'</div><div class="idn">'+escHtml(idn)+'</div>'+(hw ? '<div class="hwcode">公式 '+escHtml(hw[0])+' '+escHtml(hw[1])+'</div>' : '')+'</div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div>';
+      });
+      if(rows) html += '<div class="job-group"><h3>'+escHtml(g.title)+'</h3><div class="job-rows">'+rows+'</div></div>';
+    });
+    if(!shown) html = '<div class="hw-empty">見つかりませんでした。言葉を短くしてください。<span class="id" style="color:inherit;opacity:.75">Tidak ditemukan. Coba kata yang lebih pendek.</span></div>';
+    jobListWrap.innerHTML = html;
+    if(jobCountEl) jobCountEl.innerHTML = "小分類 <strong>全51こ</strong> のうち <strong>"+shown+"こ</strong> を表示中 <span class='id' style='display:inline'>Menampilkan "+shown+" dari 51</span>";
+  }
+  function renderDaiList(){
+    if(!daiListWrap) return;
+    var html = "";
+    Object.keys(DAI_ID).forEach(function(name){
+      var isDash = ["専業主婦","専業主夫","小学生","中学生","高校生","大学生","死亡","なし"].indexOf(name) !== -1;
+      html += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+(isDash ? '（→ ー）' : '')+'</div><div class="idn">'+escHtml(DAI_ID[name])+(isDash ? ' / Jenis pekerjaan: ー' : '')+'</div></div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div>';
+    });
+    daiListWrap.innerHTML = html;
+  }
+  if(jobSearchEl) jobSearchEl.addEventListener("input", renderJobList);
+  renderJobList();
+  renderDaiList();
+  if(jobListWrap) jobListWrap.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".job-copy") : null; if(!b) return;
+    if(window.__copyGeneric) window.__copyGeneric(b.getAttribute("data-copy")||"", b);
+  });
+  if(daiListWrap) daiListWrap.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".job-copy") : null; if(!b) return;
+    if(window.__copyGeneric) window.__copyGeneric(b.getAttribute("data-copy")||"", b);
+  });
+  /* practice answers: add Japanese copy button where a job name is shown */
+  document.querySelectorAll(".case .ans").forEach(function(ans){
+    var a = ans.querySelector(".a"); if(!a) return;
+    var txt = a.textContent.trim();
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "copy-jp"; btn.textContent = "日本語コピー";
+    btn.addEventListener("click", function(){ if(window.__copyGeneric) window.__copyGeneric(txt, btn); });
+    ans.appendChild(btn);
+  });
 
   /* ---------- phone UI: start / app buttons + thumb bar ---------- */
   function scrollToWizard(){
