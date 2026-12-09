@@ -79,14 +79,6 @@
   .equals{text-align:center;font-weight:800;font-size:1.05rem;background:var(--accent-soft);border-radius:var(--radius);padding:10px 14px;margin:0 0 22px}
   .equals span{color:var(--accent)}
 
-  /* cucumber callout */
-  .trap{background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:var(--radius);padding:16px 18px;margin:0 0 26px;color:var(--warn-ink)}
-  .trap h2{margin:0 0 6px;font-size:1.15rem;color:var(--warn-ink)}
-  .trap p{margin:0 0 8px;font-size:.95rem}
-  .trap p:last-child{margin-bottom:0}
-  .trap .big{font-size:1.05rem;font-weight:800}
-  .trap .id{color:inherit;opacity:.75}
-
   /* ---------- wizard ---------- */
   .wizard{background:var(--surface);border:2px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:0 0 30px}
   .wiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
@@ -285,9 +277,6 @@
   .startbar .go{flex:1;background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;
     font-size:1.08rem;font-weight:800;padding:14px 12px;min-height:58px;box-shadow:var(--shadow)}
   .startbar .go small{display:block;font-weight:600;font-size:.78rem;opacity:.85}
-  .startbar .app{flex:0 0 auto;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;
-    font-weight:800;font-size:.92rem;padding:10px 14px;min-height:58px}
-  .startbar .app small{display:block;font-weight:600;font-size:.72rem;color:var(--ink2)}
 
   /* thumb bar fixed to the bottom of the phone */
   .thumbbar{display:none}
@@ -302,29 +291,6 @@
     body{padding-bottom:84px}
     .wizard .wiz-nav{display:none}
   }
-
-  /* install / app guide */
-  .appcard{background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:0 0 30px}
-  .appcard h2{margin:0 0 4px;font-size:1.3rem;line-height:1.4}
-  .appcard .sub{color:var(--ink2);margin:0 0 14px;font-size:.95rem}
-  .steps2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media (max-width:620px){ .steps2{grid-template-columns:1fr} }
-  .phonebox{background:var(--surface2);border-radius:var(--radius);padding:14px 16px}
-  .phonebox h3{margin:0 0 8px;font-size:1rem}
-  .phonebox ol{margin:0;padding-left:1.35em;font-size:.93rem;color:var(--ink2)}
-  .phonebox ol li{margin:0 0 6px}
-  .phonebox ol li:last-child{margin-bottom:0}
-  .phonebox strong{color:var(--ink)}
-  .ghbox{margin-top:12px;border:2px dashed var(--line);border-radius:var(--radius);padding:14px 16px}
-  .ghbox h3{margin:0 0 6px;font-size:1rem}
-  .ghbox p,.ghbox li{font-size:.93rem;color:var(--ink2)}
-  .ghbox p{margin:0 0 8px}
-  .ghbox ol{margin:0;padding-left:1.35em}
-  .ghbox ol li{margin:0 0 5px}
-  .ghbox code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
-    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;color:var(--ink);word-break:break-all}
-  .ghbox .files{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--ink);
-    background:var(--surface2);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;line-height:1.7}
 
   /* ---------- small screens: one column, big targets ---------- */
   @media (max-width:720px){
@@ -357,7 +323,7 @@
     .hw-list li{padding:9px 10px}
     .chip{padding:7px 12px}
     .rule{padding:14px}
-    .trap,.cvbox,.srcbox,.appcard{padding:16px 14px}
+    .cvbox,.srcbox{padding:16px 14px}
   }
   @media (prefers-reduced-motion: reduce){ .startbar{position:static} .hw-tools{position:static} }
 </style>
@@ -367,7 +333,6 @@
 
   <div class="startbar">
     <button class="go" type="button" id="startBtn">質問に答えて、職種を決める<small>Jawab pertanyaan, tentukan jenis pekerjaanmu</small></button>
-    <button class="app" type="button" id="appBtn">アプリ化<small>Jadi aplikasi</small></button>
   </div>
 
   <h1>職種は、2つに分けて考える。</h1>
@@ -406,17 +371,6 @@
     <p style="margin:12px 0 0">上の表は<strong>家族構成</strong>の書き方です。履歴書の<strong>職歴</strong>の職種欄には、まとめて「自営業（農業-果物）」のように書きます。括弧の中に括弧は入れず、「-」でつなぎます。
       <span class="id">Tabel di atas adalah cara menulis di susunan keluarga. Di kolom jenis pekerjaan pada riwayat kerja CV, tulis jadi satu seperti "Wiraswasta (Pertanian - Buah-buahan)" — tanpa kurung di dalam kurung, digabung dengan tanda "-".</span></p>
   </div>
-  <p class="lead" style="margin-bottom:22px">このページは<strong>フル版</strong>になりました。下の方に、国の公式分類（ハローワーク）の<strong>全440種</strong>をそのまま載せています。まずは上のチャートで大まかに決めて、細かい仕事はフル版で探してください。
-    <span class="id">Halaman ini sekarang versi lengkap. Di bagian bawah ada seluruh 440 jenis pekerjaan resmi dari Hello Work. Tentukan dulu gambaran besarnya lewat bagan di atas, lalu cari pekerjaan yang lebih rinci di versi lengkap.</span></p>
-
-  <div class="trap">
-    <h2>まず、キュウリのナゾを解こう</h2>
-    <p>「キュウリを売っています。でも、仕入れたもので、自分では育てていません。農業と書きたいです」</p>
-    <p class="big">→ これは農業ではありません。答えは「飲食料品販売」です。</p>
-    <p>農業は<strong>育てる</strong>仕事。売るだけなら販売です。販売の中では、<strong>何を売ったか</strong>で分けます。キュウリは食べ物だから飲食料品販売。売り方は関係ありません。お店でも、カートでも、屋台でも同じです。
-      <span class="id">Pertanian = menanam / membesarkan. Kalau hanya menjual, itu penjualan. Jenis penjualan ditentukan dari barang yang dijual — mentimun adalah makanan, jadi "Penjualan makanan &amp; minuman". Cara menjualnya (toko, gerobak, kaki lima) tidak berpengaruh.</span></p>
-  </div>
-
   <!-- ================= WIZARD ================= -->
   <div class="wizard" id="wizard" aria-live="polite">
     <div class="wiz-head">
@@ -430,34 +384,6 @@
       <button class="btn" id="resetBtn" type="button">最初から <span style="font-weight:500">/ Ulang dari awal</span></button>
     </div>
   </div>
-
-  <!-- ================= APP / GITHUB ================= -->
-  <section class="appcard" id="appGuide">
-    <h2>携帯のホーム画面に置けば、アプリになる。</h2>
-    <p class="sub">このページはアプリ形式（PWA）になっています。一度開けば、ホーム画面からすぐ開けて、電波が弱いときでも使えます。アプリストアは要りません。
-      <span class="id">Halaman ini sudah berbentuk aplikasi (PWA). Taruh di layar utama HP, lalu buka seperti aplikasi biasa — tanpa toko aplikasi, dan tetap bisa dipakai saat sinyal lemah.</span></p>
-    <div class="steps2">
-      <div class="phonebox">
-        <h3>Android（Chrome）の場合</h3>
-        <ol>
-          <li>このページを <strong>Chrome</strong> で開く</li>
-          <li>右上の <strong>︙ メニュー</strong> を押す</li>
-          <li><strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選ぶ</li>
-          <li>ホーム画面に「職種判定」のアイコンが出たら完了</li>
-        </ol>
-      </div>
-      <div class="phonebox">
-        <h3>iPhone（Safari）の場合</h3>
-        <ol>
-          <li>このページを <strong>Safari</strong> で開く</li>
-          <li>下の <strong>共有ボタン（□に↑）</strong> を押す</li>
-          <li><strong>「ホーム画面に追加」</strong>を選ぶ</li>
-          <li>ホーム画面に「職種判定」のアイコンが出たら完了</li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= RULES ================= -->
   <section>
     <h2>迷ったら、この4つだけ思い出す。</h2>
@@ -1711,9 +1637,6 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
   }
   document.getElementById("startBtn").addEventListener("click", scrollToWizard);
   document.getElementById("thumbStart").addEventListener("click", scrollToWizard);
-  document.getElementById("appBtn").addEventListener("click", function(){
-    document.getElementById("appGuide").scrollIntoView({behavior:"smooth", block:"start"});
-  });
   var thumbBack = document.getElementById("thumbBack");
   thumbBack.addEventListener("click", function(){ backBtn.click(); });
   document.getElementById("thumbReset").addEventListener("click", function(){ resetBtn.click(); });
