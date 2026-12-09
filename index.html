@@ -121,6 +121,10 @@
   .result-main{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:800;line-height:1.35;margin:0 0 2px}
   .result-main .paren{color:var(--accent)}
   .result-id{font-size:1.05rem;color:var(--ink2);font-weight:600;margin:0 0 14px}
+  .result-head{display:flex;align-items:flex-start;gap:10px}
+  .result-head .result-main{flex:1;min-width:0}
+  .result-head .result-copy{margin-top:5px}
+  @media (max-width:560px){ .result-head{gap:8px} }
   .why{background:var(--surface2);border-radius:var(--radius);padding:14px 16px;margin:0 0 14px}
   .why h3{margin:0 0 4px;font-size:.95rem}
   .why p{margin:0;font-size:.95rem;color:var(--ink2)}
@@ -1296,7 +1300,8 @@
     var fullId = shoJp ? (DAI_ID[daiJp]||"") + " (" + (SHO_ID[shoJp]||"") + ")" : (DAI_ID[daiJp]||"");
     var html =
       '<span class="result-badge">判定結果 / HASIL</span>'+
-      '<p class="result-main">'+daiJp+(shoJp ? ' <span class="paren">（'+shoJp+'）</span>' : '')+'</p>'+
+      '<div class="result-head"><p class="result-main">'+daiJp+(shoJp ? ' <span class="paren">（'+shoJp+'）</span>' : '')+'</p>'+
+      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="判定結果の日本語をコピー">日本語コピー</button></div>'+
       '<p class="result-id">'+fullId+'</p>';
     if(whyText){
       html += '<div class="why"><h3>なぜ？ / Kenapa?</h3><p>'+whyText+'</p></div>';
@@ -1330,6 +1335,15 @@
     if(copyBtn) copyBtn.addEventListener("click", function(){ copyTextToClipboard(copyText, "コピーしました ✓ / Berhasil disalin"); });
     var jpBtn = document.getElementById("copyJpBtn");
     if(jpBtn && jpText) jpBtn.addEventListener("click", function(){ copyTextToClipboard(jpText, "日本語をコピーしました ✓ / Bahasa Jepang disalin: " + jpText); });
+    document.querySelectorAll(".js-copy-jp-side").forEach(function(sideBtn){
+      sideBtn.addEventListener("click", function(){
+        if(!jpText) return;
+        copyTextToClipboard(jpText, "日本語をコピーしました ✓ / Bahasa Jepang disalin: " + jpText);
+        sideBtn.textContent = "コピーしました ✓";
+        sideBtn.classList.add("done");
+        setTimeout(function(){ sideBtn.textContent = "日本語コピー"; sideBtn.classList.remove("done"); }, 1800);
+      });
+    });
     var hwBtn = document.getElementById("copyHwBtn");
     if(hwBtn) hwBtn.addEventListener("click", function(){ copyTextToClipboard(hwBtn.getAttribute("data-copy")||"", "公式分類の日本語をコピーしました ✓"); });
     document.getElementById("againBtn").addEventListener("click", reset);
@@ -1418,7 +1432,8 @@
     var jpText = daiJp + "／職種：ー／月収：ー";
     var html =
       '<span class="result-badge">判定結果 ／ HASIL — ここで終わり</span>'+
-      '<p class="result-main">'+daiJp+' <span class="paren">／ 小分類は「ー」</span></p>'+
+      '<div class="result-head"><p class="result-main">'+daiJp+' <span class="paren">／ 小分類は「ー」</span></p>'+
+      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="判定結果の日本語をコピー">日本語コピー</button></div>'+
       '<p class="result-id">'+daiId+' / Jenis pekerjaan: ー / Penghasilan: ー</p>'+
       '<div class="why"><h3>なぜ？ / Kenapa?</h3><p>'+why+'</p></div>'+
       '<div class="writebox"><span class="lab">履歴書には、こう書く / Tulis di CV seperti ini</span>'+
