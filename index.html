@@ -128,9 +128,12 @@
   .why{background:var(--surface2);border-radius:var(--radius);padding:14px 16px;margin:0 0 14px}
   .why h3{margin:0 0 4px;font-size:.95rem}
   .why p{margin:0;font-size:.95rem;color:var(--ink2)}
-  .writebox{border:2px dashed var(--accent);border-radius:var(--radius);padding:14px 16px;margin:0 0 6px}
+  .writebox{border:2px dashed var(--accent);border-radius:var(--radius);padding:14px 16px;margin:0 0 10px}
   .writebox .lab{font-size:.8rem;font-weight:800;color:var(--accent);letter-spacing:.06em}
   .writebox .val{font-size:1.2rem;font-weight:800}
+  .writebox.family{border-style:solid;border-color:var(--line);background:var(--surface2)}
+  .write-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .write-head .lab{min-width:0;padding-top:8px}
   .copied{font-size:.85rem;color:var(--accent);font-weight:700;min-height:1.4em;margin:4px 0 0}
   .btn.jp{background:var(--surface);border-color:var(--accent);color:var(--accent)}
   /* job list table with Japanese copy */
@@ -400,6 +403,8 @@
       <div class="cvrow"><span data-lab="大分類">専業主婦<small>Ibu rumah tangga</small></span><span data-lab="小分類（職種）" class="dash">ー</span><span data-lab="月収" class="dash">ー</span></div>
       <div class="cvrow"><span data-lab="大分類">死亡<small>Meninggal Dunia</small></span><span data-lab="小分類（職種）" class="dash">ー</span><span data-lab="月収" class="dash">ー</span></div>
     </div>
+    <p style="margin:12px 0 0">上の表は<strong>家族構成</strong>の書き方です。履歴書の<strong>職歴</strong>の職種欄には、まとめて「自営業（農業-果物）」のように書きます。括弧の中に括弧は入れず、「-」でつなぎます。
+      <span class="id">Tabel di atas adalah cara menulis di susunan keluarga. Di kolom jenis pekerjaan pada riwayat kerja CV, tulis jadi satu seperti "Wiraswasta (Pertanian - Buah-buahan)" — tanpa kurung di dalam kurung, digabung dengan tanda "-".</span></p>
   </div>
   <p class="lead" style="margin-bottom:22px">このページは<strong>フル版</strong>になりました。下の方に、国の公式分類（ハローワーク）の<strong>全440種</strong>をそのまま載せています。まずは上のチャートで大まかに決めて、細かい仕事はフル版で探してください。
     <span class="id">Halaman ini sekarang versi lengkap. Di bagian bawah ada seluruh 440 jenis pekerjaan resmi dari Hello Work. Tentukan dulu gambaran besarnya lewat bagan di atas, lalu cari pekerjaan yang lebih rinci di versi lengkap.</span></p>
@@ -513,8 +518,8 @@
         <span class="id">Menanam jeruk di kebun keluarga dan menjualnya sendiri. Waktu menanam lebih lama.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（農業（果物））</span>
-          <span class="id">Wiraswasta (Pertanian (Buah-buahan))</span>
+          <span class="a">自営業（農業-果物）</span>
+          <span class="id">Wiraswasta (Pertanian - Buah-buahan)</span>
           <p>育てても売ってもいる人は、メインの方を1つ。育てる方が長いので農業で、育てたのがミカン（果物）だから農業（果物）。もし売る方が長ければ、ミカンは果物なので果物販売になります。</p>
         </div>
       </div>
@@ -563,8 +568,8 @@
         <span class="id">Membesarkan banyak ayam, menjual telur dan ayam. Usaha keluarga.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（畜産農業（養鶏））</span>
-          <span class="id">Wiraswasta (Peternakan (Ayam))</span>
+          <span class="a">自営業（畜産農業-養鶏）</span>
+          <span class="id">Wiraswasta (Peternakan - Ayam)</span>
           <p>動物を育てるのは「畜産農業」。鶏を育てたので畜産農業（養鶏）です。植物なら農業、動物なら畜産農業で、作物・動物ごとに分けます。</p>
         </div>
       </div>
@@ -573,8 +578,8 @@
         <span class="id">Menanam padi di sawah. Usaha keluarga.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（農業（米））</span>
-          <span class="id">Wiraswasta (Pertanian (Padi))</span>
+          <span class="a">自営業（農業-米）</span>
+          <span class="id">Wiraswasta (Pertanian - Padi)</span>
           <p>農業は作物で分けます。米を育てたので農業（米）です。「農業」とだけは書きません。</p>
         </div>
       </div>
@@ -583,8 +588,8 @@
         <span class="id">Membesarkan babi lalu menjualnya. Usaha keluarga.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（畜産農業（養豚））</span>
-          <span class="id">Wiraswasta (Peternakan (Babi))</span>
+          <span class="a">自営業（畜産農業-養豚）</span>
+          <span class="id">Wiraswasta (Peternakan - Babi)</span>
           <p>動物は動物ごとに分けます。豚を育てたので畜産農業（養豚）です。</p>
         </div>
       </div>
@@ -593,8 +598,8 @@
         <span class="id">Menanam pohon kopi dan memanen bijinya. Usaha keluarga.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（農業（飲料原料））</span>
-          <span class="id">Wiraswasta (Pertanian (Bahan minuman))</span>
+          <span class="a">自営業（農業-飲料原料）</span>
+          <span class="id">Wiraswasta (Pertanian - Bahan minuman)</span>
           <p>コーヒーは飲み物の原料なので農業（飲料原料）。果物ではありません。</p>
         </div>
       </div>
@@ -603,8 +608,8 @@
         <span class="id">Membesarkan sapi dan menjual susunya. Usaha keluarga.</span>
         <button class="reveal" type="button">答えを見る</button>
         <div class="ans">
-          <span class="a">自営業（畜産農業（酪農））</span>
-          <span class="id">Wiraswasta (Peternakan (Sapi perah))</span>
+          <span class="a">自営業（畜産農業-酪農）</span>
+          <span class="id">Wiraswasta (Peternakan - Sapi perah)</span>
           <p>牛乳をとるための牛は酪農。肉のための牛（肉牛）とは分けます。</p>
         </div>
       </div>
@@ -919,7 +924,7 @@
     "専門（研究）":"調べたり研究したりする仕事だから。",
     "専門（編集）":"文章や本などをまとめる仕事だから。",
     "理容・美容":"髪を切る・整える、美容の手入れをする仕事だから。理容室・美容室・サロンでの仕事はここです。",
-    "警備":"建物や場所・人を守る仕事だから。入り口で見守る、巡回する、案内しながら安全を守る仕事はここです。警備は自営業には入れず、大分類は「その他」になります（自営業（警備）ではなく、その他（警備）と書きます）。",
+    "警備":"建物や場所・人を守る仕事だから。入り口で見守る、巡回する、案内しながら安全を守る仕事はここです。警備は自営業には入れず、大分類は「その他」になります「自営業（警備）」ではなく「その他（警備）」と書きます。",
     "トラック運転":"トラックを運転して、荷物や物を運ぶ仕事だから。人を運ぶ仕事ではありません。",
     "バス・タクシー運転":"バスやタクシーを運転して、人を運ぶ仕事だから。荷物を運ぶトラックとは分けます。"
   };
@@ -1295,25 +1300,43 @@
     });
   }
 
+  /* 組み合わせ表示では、小分類の括弧をハイフンに変える（例：農業（米）→農業-米）。
+     職種単体（家族構成の職種欄・一覧表・チップ）は括弧つきのまま使う。 */
+  function shoComboJp(shoJp){ return shoJp ? shoJp.replace("（","-").replace(/）$/,"") : shoJp; }
+  function shoComboId(shoId){ return shoId ? shoId.replace(" ("," - ").replace(/\)$/,"") : shoId; }
+
   function resultHTML(daiJp, shoJp, whyText){
-    var fullJp = shoJp ? daiJp + "（" + shoJp + "）" : daiJp;
-    var fullId = shoJp ? (DAI_ID[daiJp]||"") + " (" + (SHO_ID[shoJp]||"") + ")" : (DAI_ID[daiJp]||"");
+    var daiId = DAI_ID[daiJp]||"";
+    var shoId = shoJp ? (SHO_ID[shoJp]||"") : "";
+    var comboShoJp = shoComboJp(shoJp);
+    var fullJp = shoJp ? daiJp + "（" + comboShoJp + "）" : daiJp;
+    var fullId = shoJp ? daiId + " (" + shoComboId(shoId) + ")" : daiId;
+    var familyText = shoJp ? "職業／その他：" + daiJp + "／職種：" + shoJp : "";
     var html =
       '<span class="result-badge">判定結果 / HASIL</span>'+
-      '<div class="result-head"><p class="result-main">'+daiJp+(shoJp ? ' <span class="paren">（'+shoJp+'）</span>' : '')+'</p>'+
+      '<div class="result-head"><p class="result-main">'+daiJp+(shoJp ? ' <span class="paren">（'+comboShoJp+'）</span>' : '')+'</p>'+
       '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="判定結果の日本語をコピー">日本語コピー</button></div>'+
       '<p class="result-id">'+fullId+'</p>';
     if(whyText){
       html += '<div class="why"><h3>なぜ？ / Kenapa?</h3><p>'+whyText+'</p></div>';
     }
-    html += '<div class="writebox"><span class="lab">履歴書には、こう書く / Tulis di CV seperti ini</span><br>'+
-      '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>'+
-      '<p class="copied" id="copiedMsg"></p>'+
+    if(shoJp){
+      html += '<div class="writebox"><span class="lab">履歴書の職歴には、こう書く / Di riwayat kerja CV, tulis seperti ini</span><br>'+
+        '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>'+
+        '<div class="writebox family"><div class="write-head"><span class="lab">家族構成には、こう書く / Di susunan keluarga, tulis seperti ini</span>'+
+        '<button class="copy-jp" id="copyFamilyBtn" type="button" aria-label="家族構成用の書き方を日本語でコピー">日本語コピー</button></div>'+
+        '<div class="dashline"><span class="k">職業／その他</span><span class="v">「'+daiJp+'」を選択<br><span class="id">Pilih "'+daiId+'"</span></span></div>'+
+        '<div class="dashline"><span class="k">職種</span><span class="v">'+shoJp+'<br><span class="id">'+shoId+'</span></span></div></div>';
+    } else {
+      html += '<div class="writebox"><span class="lab">履歴書には、こう書く / Tulis di CV seperti ini</span><br>'+
+        '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>';
+    }
+    html += '<p class="copied" id="copiedMsg"></p>'+
       '<div class="wiz-nav" style="margin-top:8px">'+
-      '<button class="btn jp" id="copyJpBtn" type="button">日本語だけコピー</button>'+
+      '<button class="btn jp" id="copyJpBtn" type="button">日本語コピー（職歴用）</button>'+
       '<button class="btn primary" id="copyBtn" type="button">コピーする / Salin</button>'+
       '<button class="btn" id="againBtn" type="button">別の仕事も調べる / Cek pekerjaan lain</button></div>';
-    return {html:html, copyText:fullJp + " / " + fullId, jpText:fullJp};
+    return {html:html, copyText:fullJp + " / " + fullId, jpText:fullJp, familyText:familyText};
   }
 
   function copyTextToClipboard(text, doneMsg){
@@ -1330,7 +1353,7 @@
       navigator.clipboard.writeText(text).then(done, fallback);
     } else { fallback(); }
   }
-  function wireResult(copyText, jpText){
+  function wireResult(copyText, jpText, familyText){
     var copyBtn = document.getElementById("copyBtn");
     if(copyBtn) copyBtn.addEventListener("click", function(){ copyTextToClipboard(copyText, "コピーしました ✓ / Berhasil disalin"); });
     var jpBtn = document.getElementById("copyJpBtn");
@@ -1343,6 +1366,13 @@
         sideBtn.classList.add("done");
         setTimeout(function(){ sideBtn.textContent = "日本語コピー"; sideBtn.classList.remove("done"); }, 1800);
       });
+    });
+    var familyBtn = document.getElementById("copyFamilyBtn");
+    if(familyBtn && familyText) familyBtn.addEventListener("click", function(){
+      copyTextToClipboard(familyText, "家族構成用をコピーしました ✓ / " + familyText);
+      familyBtn.textContent = "コピーしました ✓";
+      familyBtn.classList.add("done");
+      setTimeout(function(){ familyBtn.textContent = "日本語コピー"; familyBtn.classList.remove("done"); }, 1800);
     });
     var hwBtn = document.getElementById("copyHwBtn");
     if(hwBtn) hwBtn.addEventListener("click", function(){ copyTextToClipboard(hwBtn.getAttribute("data-copy")||"", "公式分類の日本語をコピーしました ✓"); });
@@ -1417,7 +1447,7 @@
       html = html.replace('<p class="copied"', hwHtml + '<p class="copied"');
     }
     stage.innerHTML = html;
-    wireResult(r.copyText, r.jpText);
+    wireResult(r.copyText, r.jpText, r.familyText);
   }
 
   function renderDashResult(){
