@@ -363,11 +363,24 @@
     section.page-sec{padding-top:42px}
     .thumbbar{padding:10px 12px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   }
+
+  /* ---------- language switch: one language at a time ---------- */
+  .lang-switch{display:flex;justify-content:flex-end;margin:0 0 20px}
+  .lang-switch button{border:1px solid var(--ink);background:var(--surface);color:var(--ink);
+    padding:9px 16px;font-weight:700;font-size:.92rem;min-height:44px}
+  .lang-switch button+button{border-left:none}
+  .lang-switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .lang-switch button:hover,.lang-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  body.lang-ja .id{display:none!important}
+  body.lang-ja .result-id,body.lang-ja .sd-id,body.lang-ja .job-row .idn,
+  body.lang-ja .chip small,body.lang-ja .cvrow small,body.lang-ja .startbar .go small{display:none!important}
+  body.lang-id .case>.id{display:none!important}
 </style>
 </head>
-<body>
+<body class="lang-ja">
 <div class="wrap">
   <header class="site-head">
+    <div class="lang-switch" role="group" aria-label="言語 / Bahasa"><button type="button" id="langJa" aria-pressed="true">日本語</button><button type="button" id="langId" aria-pressed="false">Bahasa Indonesia</button></div>
     <h1>職種選びチャート</h1>
     <p class="lead">むずかしく考えなくて大丈夫。<strong>質問に答えるだけ</strong>で、履歴書に書く職種が決まります。
     <span class="id">Jangan khawatir. Jawab saja pertanyaannya, jenis pekerjaan untuk CV akan ketemu.</span></p>
@@ -465,8 +478,8 @@
     <div class="progress"><i id="bar"></i></div>
     <div id="stage"></div>
     <div class="wiz-nav">
-      <button class="btn" id="backBtn" type="button">← もどる <span style="font-weight:500">/ Kembali</span></button>
-      <button class="btn" id="resetBtn" type="button">最初から <span style="font-weight:500">/ Ulang dari awal</span></button>
+      <button class="btn" id="backBtn" type="button">← もどる</button>
+      <button class="btn" id="resetBtn" type="button">最初から</button>
     </div>
   </div>
   </section>
@@ -526,7 +539,7 @@
     <h3 class="sub-title">該当する職種の一覧表です。</h3>
     <p class="sub">チャートで出てくる小分類51こ、全部の一覧です。履歴書に書くときは、この日本語の名前をそのまま使います。各行の「中身を見る」を押すと、その職種に当てはまる具体的な仕事が出ます。「日本語コピー」を押すと、日本語の職種名だけがコピーできます。<span class="id" style="display:inline">Daftar lengkap 51 jenis pekerjaan dari bagan. Tekan "Salin JP" di setiap baris untuk menyalin nama pekerjaannya dalam bahasa Jepang saja.</span></p>
     <div class="job-tools">
-      <input type="search" id="jobSearch" placeholder="職種を探す（例：販売、農業、介護）/ Cari jenis pekerjaan" aria-label="職種一覧を検索" />
+      <input type="search" id="jobSearch" placeholder="職種を探す（例：販売、農業、介護）" aria-label="職種一覧を検索" />
     </div>
     <p class="job-count" id="jobCount"></p>
     <div id="jobListWrap"></div>
@@ -754,9 +767,9 @@
     </div>
 
     <div class="hw-tools">
-      <input type="search" id="hwSearch" placeholder="言葉で探す（例：販売、介護、運転、045-06）/ Cari dengan kata" aria-label="公式分類を検索" />
+      <input type="search" id="hwSearch" placeholder="言葉で探す（例：販売、介護、運転、045-06）" aria-label="公式分類を検索" />
       <select id="hwDaiFilter" aria-label="大分類で絞り込む">
-        <option value="">大分類ぜんぶ（15）/ Semua kelompok besar</option>
+        <option value="">大分類ぜんぶ（15）</option>
       </select>
     </div>
     <p class="hw-count" id="hwCount"></p>
@@ -901,6 +914,134 @@
     "バス・タクシー運転":"バスやタクシーを運転して、人を運ぶ仕事だから。荷物を運ぶトラックとは分けます。"
   };
 
+  /* ---------- language: Japanese / Bahasa Indonesia ---------- */
+  var LANG = "ja";
+  function L(ja, id){ return LANG === "id" ? id : ja; }
+  /* bilingual strings are stored as "Japanese<br><span class='id'>Indonesian</span>" */
+  function bilingualPart(html){
+    var m = html.match(/<span class='id'[^>]*>([\s\S]*?)<\/span>\s*$/);
+    if(LANG === "id") return m ? m[1] : html;
+    return html.replace(/<br>\s*<span class='id'[\s\S]*$/,"").replace(/<span class='id'[\s\S]*$/,"");
+  }
+  var TAG_ID = {
+    "STEP 1 ／ 大分類（働き方）":"STEP 1 / Kelompok besar (cara bekerja)",
+    "STEP 1 ／ 大分類（状態）— ここで終わり":"STEP 1 / Kelompok besar (status) — selesai di sini",
+    "STEP 2 ／ 小分類（仕事内容）":"STEP 2 / Isi pekerjaan"
+  };
+  var OPT_T_ID = {
+    "自分・家族がボス":"Saya / keluarga adalah bosnya","会社がボス":"Perusahaan adalah bosnya",
+    "国・役所がボス":"Pemerintah adalah bosnya","ボスはいない":"Tidak ada bos",
+    "働いていない・家のこと・学生":"Tidak bekerja / di rumah / pelajar",
+    "はい、自分で稼いだ":"Ya, berpenghasilan sendiri","いいえ、手伝いだけ":"Tidak, hanya membantu",
+    "毎日フルタイム":"Full-time setiap hari","短い時間・短い期間だけ":"Hanya sebentar / waktu singkat",
+    "専業主婦":"Ibu rumah tangga","専業主夫":"Bapak rumah tangga","小学生":"Siswa SD","中学生":"Siswa SMP",
+    "高校生":"Siswa SMA","大学生":"Mahasiswa","幼稚園生・まだ学校に行っていない子ども":"Anak TK / belum sekolah",
+    "死亡している":"Meninggal dunia","なし・当てはまるものがない":"Tidak ada / tidak ada yang cocok",
+    "家族の仕事を手伝った":"Membantu usaha keluarga",
+    "育てる":"Menanam / membesarkan","作る・直す・建てる":"Membuat / memperbaiki / membangun",
+    "売る・お客さん相手":"Menjual / melayani pelanggan","人の世話・治療・教える":"Merawat / mengobati / mengajar",
+    "書類・パソコン・考える":"Dokumen / komputer / berpikir","運ぶ・しまう・掃除":"Mengantar / menyimpan / membersihkan",
+    "身だしなみ・守る":"Kecantikan / menjaga keamanan",
+    "植物を育てた":"Menanam tanaman","動物を育てた":"Membesarkan hewan","山・森の仕事":"Pekerjaan hutan",
+    "魚をとる・育てる":"Menangkap / membudidayakan ikan","育ててもいるし、売ってもいる":"Menanam dan menjual",
+    "育てていない。売っただけ":"Tidak menanam, hanya menjual",
+    "米":"Padi","野菜":"Sayuran","果物":"Buah-buahan","香辛料":"Rempah-rempah","飲料原料":"Bahan minuman",
+    "産業用作物":"Tanaman industri","鶏":"Ayam","豚":"Babi","牛（肉のため）":"Sapi (untuk daging)",
+    "牛（牛乳のため）":"Sapi (untuk susu)","育てる方が長い":"Lebih lama membesarkan","売る方が長い":"Lebih lama menjual",
+    "物を作った":"Membuat barang","物をつつんだ・箱に入れた":"Mengemas barang","家や道路を建てた":"Membangun rumah / jalan",
+    "車や機械を直した・整備した":"Memperbaiki mobil / mesin","専門の技術の仕事":"Pekerjaan teknik khusus",
+    "会社でフルタイムの整備・技術":"Teknisi full-time di perusahaan","自分の店（ベンケル）で直した":"Memperbaiki di bengkel sendiri",
+    "物を売った・レジをした":"Menjual barang / kasir","食べ物の店で働いた":"Bekerja di tempat makan",
+    "外に出て商品をすすめた":"Keliling menawarkan produk","飲み物・食べ物":"Minuman & makanan",
+    "果物だけ":"Hanya buah-buahan","日用品":"Kebutuhan sehari-hari","服":"Pakaian","家電":"Elektronik",
+    "いろいろ混ざっている・その他":"Campuran / lainnya","お医者さん":"Dokter","看護の仕事":"Perawat",
+    "赤ちゃんが生まれる手伝い":"Membantu persalinan (bidan)","薬の仕事":"Farmasi","歯の仕事":"Dokter gigi",
+    "お年寄り・体の不自由な人のお世話":"Merawat lansia / orang yang membutuhkan bantuan",
+    "子どものお世話":"Mengasuh anak","教える仕事":"Mengajar",
+    "書類・受付・電話":"Dokumen / resepsionis / telepon","お金の計算・記録":"Menghitung / mencatat uang",
+    "計画・アイデアを考えた":"Membuat rencana / ide","パソコン・システム専門":"Khusus komputer / sistem",
+    "人や仕事をまとめた":"Mengatur orang / pekerjaan","建物の設計をした":"Mendesain bangunan",
+    "絵やデザインを作った":"Membuat desain","言葉を訳した":"Menerjemahkan bahasa","調べる・研究した":"Meneliti",
+    "文章をまとめた・直した":"Menyunting tulisan","髪を切る・美容の仕事":"Memotong rambut / kecantikan",
+    "安全を守る仕事":"Menjaga keamanan","車を運転して運んだ":"Mengemudi dan mengantar",
+    "倉庫で物をしまった・出した":"Menyimpan / mengeluarkan barang di gudang","掃除をした":"Membersihkan",
+    "1日だけの力仕事":"Kerja fisik harian","トラック":"Truk","バス・タクシー":"Bus / taksi","その他の車":"Mobil lainnya"
+  };
+  var WHY_ID = {
+    "飲食料品販売":"Karena pekerjaannya menjual minuman dan makanan. Toko, gerobak, atau kaki lima — cara menjual tidak berpengaruh. Ditentukan dari barang yang dijual.",
+    "日用品販売":"Karena pekerjaannya menjual barang kebutuhan sehari-hari seperti penghapus, alat tulis, dan deterjen. Ditentukan dari barang yang dijual.",
+    "アパレル販売":"Karena pekerjaannya menjual pakaian. Ditentukan dari barang yang dijual.",
+    "家電販売":"Karena pekerjaannya menjual elektronik seperti TV dan kulkas. Ditentukan dari barang yang dijual.",
+    "雑貨販売":"Karena pekerjaannya menjual campuran banyak jenis barang. Kalau jenisnya banyak seperti minimarket, masuk sini.",
+    "果物販売":"Karena pekerjaannya menjual buah. Kalau tidak menanam sendiri, hanya kulakan lalu menjual, itu penjualan.",
+    "農業（米）":"Karena pekerjaannya menanam padi. Hanya yang menanam padi di sawah yang masuk 農業（米）. Kalau hanya membeli lalu menjual, itu penjualan.",
+    "農業（野菜）":"Karena pekerjaannya menanam sayuran. Hanya yang menanam sendiri sayuran seperti mentimun, tomat, dan kubis yang masuk 農業（野菜）.",
+    "農業（果物）":"Karena pekerjaannya menanam buah. Hanya yang menanam sendiri buah seperti jeruk, pisang, dan mangga yang masuk 農業（果物）.",
+    "農業（香辛料）":"Karena pekerjaannya menanam rempah-rempah. Yang menanam cengkeh, lada, kayu manis, dan sejenisnya masuk sini.",
+    "農業（飲料原料）":"Karena pekerjaannya menanam bahan minuman. Yang menanam kopi, teh, kakao, dan tanaman bahan minuman lainnya masuk sini.",
+    "農業（産業用作物）":"Karena pekerjaannya menanam tanaman industri. Yang menanam karet, sawit, tembakau, dan tanaman bahan baku lainnya masuk sini.",
+    "畜産農業（養鶏）":"Karena pekerjaannya membesarkan ayam. Untuk telur maupun daging, membesarkan ayam masuk 畜産農業（養鶏）.",
+    "畜産農業（養豚）":"Karena pekerjaannya membesarkan babi. Yang membesarkan babi masuk 畜産農業（養豚）.",
+    "畜産農業（肉牛）":"Karena pekerjaannya membesarkan sapi potong. Yang membesarkan sapi untuk daging masuk 畜産農業（肉牛）.",
+    "畜産農業（酪農）":"Karena pekerjaannya membesarkan sapi perah. Yang membesarkan sapi untuk diambil susunya masuk 畜産農業（酪農）.",
+    "林業":"Karena pekerjaannya menanam / menebang pohon di gunung dan hutan.",
+    "水産業":"Karena pekerjaannya menangkap / membudidayakan ikan.",
+    "製造":"Karena pekerjaannya membuat barang. Apa pun yang dibuat, kalau membuat, itu produksi.",
+    "包装":"Karena pekerjaannya mengemas / memasukkan barang ke kotak.",
+    "建設・建築":"Karena pekerjaannya membangun rumah, jalan, dan bangunan lainnya.",
+    "自動車・機械整備":"Karena pekerjaannya memperbaiki mobil dan mesin. Bengkel juga masuk sini.",
+    "飲食サービス":"Karena pekerjaannya di tempat makan. Memasak, mengantar, dan menerima pesanan semuanya masuk sini.",
+    "営業":"Karena pekerjaannya keliling ke pelanggan menawarkan dan menjual produk / layanan. Pekerjaan menjual di toko / gerobak masuk penjualan menurut barangnya (penjualan makanan & minuman, kebutuhan sehari-hari, dll.).",
+    "運転・運輸":"Karena pekerjaannya mengemudi mengantar orang dan barang. Pengemudi dan pilot juga masuk sini.",
+    "倉庫・物流":"Karena pekerjaannya menyimpan, mengeluarkan, dan menyiapkan pengiriman barang di gudang.",
+    "清掃":"Karena pekerjaannya membersihkan.",
+    "日雇い労働":"Karena pekerjaan fisik yang dipekerjakan hanya sehari / waktu singkat.",
+    "事務":"Karena pekerjaan kantor seperti dokumen, resepsionis, telepon, dan input komputer.",
+    "経理":"Karena pekerjaannya menghitung dan mencatat uang.",
+    "企画":"Karena pekerjaannya memikirkan rencana dan ide.",
+    "IT":"Karena pekerjaan khusus komputer dan sistem.",
+    "管理":"Karena pekerjaannya mengatur orang dan jalannya pekerjaan.",
+    "技術":"Karena pekerjaannya memakai keahlian teknik khusus. Perawatan suku cadang mobil secara full-time di perusahaan juga masuk sini.",
+    "教育":"Karena pekerjaannya mengajar.",
+    "医療（医師）":"Karena pekerjaan dokter.",
+    "医療（看護）":"Karena pekerjaan perawat.",
+    "医療（助産師）":"Karena pekerjaan membantu saat bayi lahir.",
+    "医療（薬剤）":"Karena pekerjaan khusus obat.",
+    "医療（歯科）":"Karena pekerjaan dokter gigi.",
+    "福祉（介護）":"Karena pekerjaannya merawat lansia dan orang yang membutuhkan bantuan.",
+    "福祉（保育）":"Karena pekerjaannya mengasuh anak.",
+    "専門（設計士）":"Karena pekerjaannya mendesain bangunan.",
+    "専門（デザイナー）":"Karena pekerjaannya membuat desain.",
+    "専門（翻訳）":"Karena pekerjaannya menerjemahkan bahasa.",
+    "専門（研究）":"Karena pekerjaannya meneliti.",
+    "専門（編集）":"Karena pekerjaannya menyunting tulisan dan buku.",
+    "理容・美容":"Karena pekerjaannya memotong / menata rambut dan perawatan kecantikan. Pekerjaan di tempat pangkas rambut, salon, dan sejenisnya masuk sini.",
+    "警備":"Karena pekerjaannya menjaga keamanan gedung, tempat, dan orang. Menjaga pintu masuk, patroli, dan menjaga keamanan sambil memberi arahan masuk sini. Keamanan tidak dimasukkan ke wiraswasta — kelompok besarnya \"Lainnya\", jadi tulis 「その他（警備）」, bukan 「自営業（警備）」.",
+    "トラック運転":"Karena pekerjaannya mengemudikan truk mengantar barang. Bukan pekerjaan mengantar orang.",
+    "バス・タクシー運転":"Karena pekerjaannya mengemudikan bus / taksi mengantar orang. Dibedakan dari truk pengantar barang."
+  };
+  var HW_NOTE_ID = {
+    "果物販売":"Dalam klasifikasi resmi, buah juga makanan, jadi masuk 飲食料品販売店員.",
+    "日用品販売":"Dalam klasifikasi resmi tidak ada item khusus \"kebutuhan sehari-hari\", jadi yang paling dekat adalah 他の商品販売店員.",
+    "営業":"Sales resmi dibagi menurut produknya (飲食料品営業員, 自動車営業員, dll.). Cari di 048 pada versi lengkap.",
+    "飲食サービス":"Orang yang memasak dalam klasifikasi resmi masuk 055 飲食物調理の職業. Periksa di versi lengkap.",
+    "福祉（介護）":"Perawatan kunjungan ke rumah adalah 051-01 訪問介護員. Periksa di versi lengkap.",
+    "理容・美容":"Tukang pangkas rambut dalam klasifikasi resmi adalah 053-01 理容師. Estetika 053-04, perawatan kuku 053-05. Periksa di 053 pada versi lengkap.",
+    "警備":"Pengatur lalu lintas jalan dalam klasifikasi resmi adalah 059-02 道路交通誘導員、雑踏警備員. Periksa di 059 pada versi lengkap.",
+    "トラック運転":"Truk besar dalam klasifikasi resmi adalah 083-01 大型トラック運転手, dump truck 083-04. Periksa di 083 pada versi lengkap.",
+    "バス・タクシー運転":"Taksi dalam klasifikasi resmi adalah 085-03 タクシー・ハイヤー運転手, bus antar-jemput 084-02. Periksa di versi lengkap.",
+    "農業（米）":"Dalam klasifikasi resmi, padi dan sayuran sama-sama masuk 064-01 稲作・畑作作業員. Di CV, tulis terpisah menurut tanamannya.",
+    "農業（野菜）":"Dalam klasifikasi resmi, padi dan sayuran sama-sama masuk 064-01 稲作・畑作作業員. Di CV, tulis terpisah menurut tanamannya.",
+    "農業（果物）":"Dalam klasifikasi resmi, buah, rempah, bahan minuman, dan tanaman industri digabung di 064-02. Di CV, tulis terpisah menurut tanamannya.",
+    "農業（香辛料）":"Dalam klasifikasi resmi, buah, rempah, bahan minuman, dan tanaman industri digabung di 064-02. Di CV, tulis terpisah menurut tanamannya.",
+    "農業（飲料原料）":"Dalam klasifikasi resmi, buah, rempah, bahan minuman, dan tanaman industri digabung di 064-02. Di CV, tulis terpisah menurut tanamannya.",
+    "農業（産業用作物）":"Dalam klasifikasi resmi, buah, rempah, bahan minuman, dan tanaman industri digabung di 064-02. Di CV, tulis terpisah menurut tanamannya.",
+    "畜産農業（養鶏）":"Dalam klasifikasi resmi, ayam, babi, dan sapi digabung di 064-03 家畜・家きん飼育作業員. Di CV, tulis terpisah menurut hewannya.",
+    "畜産農業（養豚）":"Dalam klasifikasi resmi, ayam, babi, dan sapi digabung di 064-03 家畜・家きん飼育作業員. Di CV, tulis terpisah menurut hewannya.",
+    "畜産農業（肉牛）":"Dalam klasifikasi resmi, ayam, babi, dan sapi digabung di 064-03 家畜・家きん飼育作業員. Di CV, tulis terpisah menurut hewannya.",
+    "畜産農業（酪農）":"Dalam klasifikasi resmi, ayam, babi, dan sapi digabung di 064-03 家畜・家きん飼育作業員. Di CV, tulis terpisah menurut hewannya.",
+    "カート販売":"Gerobak dan penjualan keliling dalam klasifikasi resmi adalah 045-16 商品訪問・移動販売員."
+  };
 
   /* ---------- reverse lookup: what work belongs to each small category ---------- */
   var SHO_EXAMPLES = {
@@ -959,22 +1100,23 @@
   function shoExamplesHTML(name){
     var ex = SHO_EXAMPLES[name];
     if(!ex) return "";
-    var h = '<h4>たとえば、こんな仕事が入ります / Contoh pekerjaan yang masuk</h4><ul>';
+    var h = '<h4>' + L("たとえば、こんな仕事が入ります","Contoh pekerjaan yang masuk") + '</h4><ul>';
     ex[0].forEach(function(jp, i){
-      h += '<li>' + jp + (ex[1][i] ? ' <span class="id">' + ex[1][i] + '</span>' : '') + '</li>';
+      h += '<li>' + L(jp, ex[1][i] || jp) + '</li>';
     });
     return h + '</ul>';
   }
   function shoWhyHTML(name){
-    var w = WHY[name] || "";
+    var w = L(WHY[name] || "", WHY_ID[name] || WHY[name] || "");
     if(!w) return "";
-    return '<h4>どんな仕事か / Pekerjaan seperti apa</h4><p>' + w + '</p>';
+    return '<h4>' + L("どんな仕事か","Pekerjaan seperti apa") + '</h4><p>' + w + '</p>';
   }
   function shoHwHTML(name){
     var hw = (typeof HW_MAP !== "undefined") ? HW_MAP[name] : null;
     if(!hw) return "";
-    var note = (typeof HW_NOTE !== "undefined" && HW_NOTE[name]) ? HW_NOTE[name] : "";
-    return '<h4>公式分類（ハローワーク）/ Klasifikasi resmi</h4><p class="sd-hw"><strong>' + hw[0] + ' ' + hw[1] + '</strong>' + (note ? '<br>' + note : '') + '</p>';
+    var note = L((typeof HW_NOTE !== "undefined" && HW_NOTE[name]) ? HW_NOTE[name] : "",
+                 (typeof HW_NOTE_ID !== "undefined" && HW_NOTE_ID[name]) ? HW_NOTE_ID[name] : "");
+    return '<h4>' + L("公式分類（ハローワーク）","Klasifikasi resmi Hello Work") + '</h4><p class="sd-hw"><strong>' + hw[0] + ' ' + hw[1] + '</strong>' + (note ? '<br>' + note : '') + '</p>';
   }
 
   /* ---------- state & steps ---------- */
@@ -1235,14 +1377,14 @@
     if(current === "trapSell"){ renderTrap(); return; }
     if(current === "resultDash" || current === "resultStudent" || current === "resultNone"){ renderDashResult(); return; }
     var s = STEPS[current];
-    tag.textContent = "判定チャート ・ " + s.tag;
+    tag.textContent = L("判定チャート","Bagan penentuan") + " ・ " + L(s.tag, TAG_ID[s.tag] || s.tag);
     count.textContent = "";
     bar.style.width = s.pct + "%";
-    var html = '<p class="q">'+s.q+'</p><p class="qsub"><span class="id">'+s.qid+'</span></p>';
-    if(s.note){ html += '<div class="note">'+s.note+'</div>'; }
+    var html = '<p class="q">'+L(s.q, s.qid)+'</p>';
+    if(s.note){ html += '<div class="note">'+bilingualPart(s.note)+'</div>'; }
     html += '<div class="opts">';
     s.opts.forEach(function(o, i){
-      html += '<button class="opt" type="button" data-i="'+i+'"><span class="ic">'+(ICONS[o.icon]||"")+'</span><span><span class="t">'+o.t+'</span><br><span class="d">'+o.d+'</span></span></button>';
+      html += '<button class="opt" type="button" data-i="'+i+'"><span class="ic">'+(ICONS[o.icon]||"")+'</span><span><span class="t">'+L(o.t, OPT_T_ID[o.t] || o.t)+'</span><br><span class="d">'+bilingualPart(o.d)+'</span></span></button>';
     });
     html += '</div>';
     stage.innerHTML = html;
@@ -1260,13 +1402,14 @@
   }
 
   function renderTrap(){
-    tag.textContent = "判定チャート ・ ここが大事";
+    tag.textContent = L("判定チャート ・ ここが大事","Bagan penentuan ・ Ini penting");
     bar.style.width = "82%";
     stage.innerHTML =
-      '<div class="note" style="margin-bottom:14px"><strong>その通り。えらい！</strong><br>'+
-      '育てていない物を売るのは、農業ではありません。次に「何を売ったか」で販売の種類を決めます。'+
-      '<span class="id" style="color:inherit;opacity:.75">Betul. Menjual barang yang tidak kamu tanam bukan pertanian. Selanjutnya, jenis penjualan ditentukan dari barang yang dijual.</span></div>'+
-      '<button class="btn primary" id="trapGo" type="button" style="width:100%">何を売ったか答える / Jawab barangnya</button>';
+      '<div class="note" style="margin-bottom:14px">' +
+      L('<strong>その通り。えらい！</strong><br>育てていない物を売るのは、農業ではありません。次に「何を売ったか」で販売の種類を決めます。',
+        '<strong>Betul. Bagus!</strong><br>Menjual barang yang tidak kamu tanam bukan pertanian. Selanjutnya, jenis penjualan ditentukan dari barang yang dijual.') +
+      '</div>' +
+      '<button class="btn primary" id="trapGo" type="button" style="width:100%">' + L("何を売ったか答える","Jawab barangnya") + '</button>';
     document.getElementById("trapGo").addEventListener("click", function(){
       history.push(current); current = "shoSellWhat"; render();
     });
@@ -1284,36 +1427,37 @@
     var fullJp = shoJp ? daiJp + "（" + comboShoJp + "）" : daiJp;
     var fullId = shoJp ? daiId + " (" + shoComboId(shoId) + ")" : daiId;
     var familyText = shoJp ? "職業／その他：" + daiJp + "／職種：" + shoJp : "";
+    /* the Japanese result stays Japanese in both languages; Indonesian is only a gloss */
     var html =
-      '<span class="result-badge">判定結果 / HASIL</span>'+
+      '<span class="result-badge">' + L("判定結果","Hasil penentuan") + '</span>'+
       '<div class="result-head"><p class="result-main">'+daiJp+(shoJp ? ' <span class="paren">（'+comboShoJp+'）</span>' : '')+'</p>'+
-      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="判定結果の日本語をコピー">日本語コピー</button></div>'+
+      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="' + L("判定結果の日本語をコピー","Salin hasil dalam bahasa Jepang") + '">' + L("日本語コピー","Salin JP") + '</button></div>'+
       '<p class="result-id">'+fullId+'</p>';
     if(whyText){
-      html += '<div class="why"><h3>なぜ？ / Kenapa?</h3><p>'+whyText+'</p></div>';
+      html += '<div class="why"><h3>' + L("なぜ？","Kenapa?") + '</h3><p>'+whyText+'</p></div>';
     }
     if(shoJp){
-      html += '<div class="writebox"><span class="lab">履歴書の職歴には、こう書く / Di riwayat kerja CV, tulis seperti ini</span><br>'+
-        '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>'+
-        '<div class="writebox family"><div class="write-head"><span class="lab">家族構成には、こう書く / Di susunan keluarga, tulis seperti ini</span>'+
-        '<button class="copy-jp" id="copyFamilyBtn" type="button" aria-label="家族構成用の書き方を日本語でコピー">日本語コピー</button></div>'+
-        '<div class="dashline"><span class="k">職業／その他</span><span class="v">「'+daiJp+'」を選択<br><span class="id">Pilih "'+daiId+'"</span></span></div>'+
-        '<div class="dashline"><span class="k">職種</span><span class="v">'+shoJp+'<br><span class="id">'+shoId+'</span></span></div></div>';
+      html += '<div class="writebox"><span class="lab">' + L("履歴書の職歴には、こう書く","Di riwayat kerja CV, tulis seperti ini") + '</span><br>'+
+        '<span class="val">'+fullJp+'</span>'+(LANG==="id" ? '<br><span class="id">'+fullId+'</span>' : '')+'</div>'+
+        '<div class="writebox family"><div class="write-head"><span class="lab">' + L("家族構成には、こう書く","Di susunan keluarga, tulis seperti ini") + '</span>'+
+        '<button class="copy-jp" id="copyFamilyBtn" type="button" aria-label="' + L("家族構成用の書き方を日本語でコピー","Salin cara menulis susunan keluarga dalam bahasa Jepang") + '">' + L("日本語コピー","Salin JP") + '</button></div>'+
+        '<div class="dashline"><span class="k">' + L("職業／その他","Pekerjaan / Lainnya") + '</span><span class="v">' + L("「"+daiJp+"」を選択","Pilih 「"+daiJp+"」") + (LANG==="id" ? '<br><span class="id">'+daiId+'</span>' : '') + '</span></div>'+
+        '<div class="dashline"><span class="k">' + L("職種","Jenis pekerjaan") + '</span><span class="v">'+shoJp+(LANG==="id" ? '<br><span class="id">'+shoId+'</span>' : '')+'</span></div></div>';
     } else {
-      html += '<div class="writebox"><span class="lab">履歴書には、こう書く / Tulis di CV seperti ini</span><br>'+
-        '<span class="val">'+fullJp+'</span><br><span class="id">'+fullId+'</span></div>';
+      html += '<div class="writebox"><span class="lab">' + L("履歴書には、こう書く","Tulis di CV seperti ini") + '</span><br>'+
+        '<span class="val">'+fullJp+'</span>'+(LANG==="id" ? '<br><span class="id">'+fullId+'</span>' : '')+'</div>';
     }
     html += '<p class="copied" id="copiedMsg"></p>'+
       '<div class="wiz-nav" style="margin-top:8px">'+
-      '<button class="btn jp" id="copyJpBtn" type="button">日本語コピー（職歴用）</button>'+
-      '<button class="btn primary" id="copyBtn" type="button">コピーする / Salin</button>'+
-      '<button class="btn" id="againBtn" type="button">別の仕事も調べる / Cek pekerjaan lain</button></div>';
+      '<button class="btn jp" id="copyJpBtn" type="button">' + L("日本語コピー（職歴用）","Salin JP (riwayat kerja)") + '</button>'+
+      '<button class="btn primary" id="copyBtn" type="button">' + L("コピーする","Salin") + '</button>'+
+      '<button class="btn" id="againBtn" type="button">' + L("別の仕事も調べる","Cek pekerjaan lain") + '</button></div>';
     return {html:html, copyText:fullJp + " / " + fullId, jpText:fullJp, familyText:familyText};
   }
 
   function copyTextToClipboard(text, doneMsg){
     var msg = document.getElementById("copiedMsg");
-    function done(){ if(msg) msg.textContent = doneMsg || "コピーしました ✓ / Berhasil disalin"; }
+    function done(){ if(msg) msg.textContent = doneMsg || L("コピーしました ✓","Berhasil disalin ✓"); }
     function fallback(){
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
@@ -1327,27 +1471,27 @@
   }
   function wireResult(copyText, jpText, familyText){
     var copyBtn = document.getElementById("copyBtn");
-    if(copyBtn) copyBtn.addEventListener("click", function(){ copyTextToClipboard(copyText, "コピーしました ✓ / Berhasil disalin"); });
+    if(copyBtn) copyBtn.addEventListener("click", function(){ copyTextToClipboard(copyText, L("コピーしました ✓","Berhasil disalin ✓")); });
     var jpBtn = document.getElementById("copyJpBtn");
-    if(jpBtn && jpText) jpBtn.addEventListener("click", function(){ copyTextToClipboard(jpText, "日本語をコピーしました ✓ / Bahasa Jepang disalin: " + jpText); });
+    if(jpBtn && jpText) jpBtn.addEventListener("click", function(){ copyTextToClipboard(jpText, L("日本語をコピーしました ✓：","Bahasa Jepang disalin ✓: ") + jpText); });
     document.querySelectorAll(".js-copy-jp-side").forEach(function(sideBtn){
       sideBtn.addEventListener("click", function(){
         if(!jpText) return;
-        copyTextToClipboard(jpText, "日本語をコピーしました ✓ / Bahasa Jepang disalin: " + jpText);
-        sideBtn.textContent = "コピーしました ✓";
+        copyTextToClipboard(jpText, L("日本語をコピーしました ✓：","Bahasa Jepang disalin ✓: ") + jpText);
+        sideBtn.textContent = L("コピーしました ✓","Tersalin ✓");
         sideBtn.classList.add("done");
-        setTimeout(function(){ sideBtn.textContent = "日本語コピー"; sideBtn.classList.remove("done"); }, 1800);
+        setTimeout(function(){ sideBtn.textContent = L("日本語コピー","Salin JP"); sideBtn.classList.remove("done"); }, 1800);
       });
     });
     var familyBtn = document.getElementById("copyFamilyBtn");
     if(familyBtn && familyText) familyBtn.addEventListener("click", function(){
-      copyTextToClipboard(familyText, "家族構成用をコピーしました ✓ / " + familyText);
-      familyBtn.textContent = "コピーしました ✓";
+      copyTextToClipboard(familyText, L("家族構成用をコピーしました ✓：","Untuk susunan keluarga disalin ✓: ") + familyText);
+      familyBtn.textContent = L("コピーしました ✓","Tersalin ✓");
       familyBtn.classList.add("done");
-      setTimeout(function(){ familyBtn.textContent = "日本語コピー"; familyBtn.classList.remove("done"); }, 1800);
+      setTimeout(function(){ familyBtn.textContent = L("日本語コピー","Salin JP"); familyBtn.classList.remove("done"); }, 1800);
     });
     var hwBtn = document.getElementById("copyHwBtn");
-    if(hwBtn) hwBtn.addEventListener("click", function(){ copyTextToClipboard(hwBtn.getAttribute("data-copy")||"", "公式分類の日本語をコピーしました ✓"); });
+    if(hwBtn) hwBtn.addEventListener("click", function(){ copyTextToClipboard(hwBtn.getAttribute("data-copy")||"", L("公式分類の日本語をコピーしました ✓","Klasifikasi resmi dalam bahasa Jepang disalin ✓")); });
     document.getElementById("againBtn").addEventListener("click", reset);
   }
 
@@ -1403,19 +1547,19 @@
   };
 
   function renderResult(){
-    tag.textContent = "判定チャート ・ 結果";
+    tag.textContent = L("判定チャート ・ 結果","Bagan penentuan ・ Hasil");
     bar.style.width = "100%";
-    var r = resultHTML(state.dai, state.sho, WHY[state.sho] || "");
+    var r = resultHTML(state.dai, state.sho, L(WHY[state.sho] || "", WHY_ID[state.sho] || WHY[state.sho] || ""));
     var html = r.html;
     var hw = HW_MAP[state.sho];
     if(hw){
-      var note = HW_NOTE[state.sho] || "";
-      if(state.sho === "飲食料品販売"){ note = "カートや移動販売なら、公式では045-16 商品訪問・移動販売員もあります。"; }
-      var hwHtml = '<div class="hwbox"><span class="lab">公式分類（ハローワーク）では / Dalam klasifikasi resmi Hello Work</span><br>'+
+      var note = L(HW_NOTE[state.sho] || "", HW_NOTE_ID[state.sho] || "");
+      if(state.sho === "飲食料品販売"){ note = L("カートや移動販売なら、公式では045-16 商品訪問・移動販売員もあります。","Kalau gerobak / penjualan keliling, dalam klasifikasi resmi juga ada 045-16 商品訪問・移動販売員."); }
+      var hwHtml = '<div class="hwbox"><span class="lab">' + L("公式分類（ハローワーク）では","Dalam klasifikasi resmi Hello Work") + '</span><br>'+
         '<span class="val">'+hw[0]+' '+hw[1]+'</span>'+
         (note ? '<p>'+note+'</p>' : '')+
-        '<p>もっと細かく探すときは、このページ下の「フル版：公式の全440種」を見てください。<span class="id">Kalau mau lebih rinci, lihat "Versi lengkap: 440 jenis resmi" di bawah halaman ini.</span></p>'+
-        '<p style="margin-top:10px"><button class="copy-small" id="copyHwBtn" type="button" data-copy="'+hw[0]+' '+hw[1]+'">日本語コピー</button></p></div>';
+        '<p>' + L("もっと細かく探すときは、このページ下の「フル版：公式の全440種」を見てください。","Kalau mau lebih rinci, lihat \"Versi lengkap: 440 jenis resmi\" di bawah halaman ini.") + '</p>'+
+        '<p style="margin-top:10px"><button class="copy-small" id="copyHwBtn" type="button" data-copy="'+hw[0]+' '+hw[1]+'">' + L("日本語コピー","Salin JP") + '</button></p></div>';
       html = html.replace('<p class="copied"', hwHtml + '<p class="copied"');
     }
     stage.innerHTML = html;
@@ -1423,30 +1567,31 @@
   }
 
   function renderDashResult(){
-    tag.textContent = "判定チャート ・ 結果（ここで終わり）";
+    tag.textContent = L("判定チャート ・ 結果（ここで終わり）","Bagan penentuan ・ Hasil (selesai di sini)");
     bar.style.width = "100%";
     var daiJp = state.dai || "なし";
     var daiId = DAI_ID[daiJp] || "";
-    var why = "大分類の「" + daiJp + "」は、仕事ではなく状態を表します。だからチャートはここで終わりです。小分類（職種）は選ばず「ー」、月収も「ー」と書きます。" +
-      (state.dashNote ? "（" + state.dashNote + "）" : "") +
-      "<span class='id'>Kelompok besar ini adalah status, bukan pekerjaan, jadi bagan selesai di sini. Jenis pekerjaan tidak dipilih — tulis ー, penghasilan bulanan juga ー.</span>";
+    var why = L("大分類の「" + daiJp + "」は、仕事ではなく状態を表します。だからチャートはここで終わりです。小分類（職種）は選ばず「ー」、月収も「ー」と書きます。" +
+        (state.dashNote ? "（" + state.dashNote + "）" : ""),
+      "\"" + daiId + "\" adalah status, bukan pekerjaan, jadi bagan selesai di sini. Jenis pekerjaan tidak dipilih — tulis ー, penghasilan bulanan juga ー." +
+        (state.dashNote ? " (karena anak TK / belum sekolah)" : ""));
     var copyText = daiJp + "（" + daiId + "）／職種：ー／月収：ー";
     var jpText = daiJp + "／職種：ー／月収：ー";
     var html =
-      '<span class="result-badge">判定結果 ／ HASIL — ここで終わり</span>'+
-      '<div class="result-head"><p class="result-main">'+daiJp+' <span class="paren">／ 小分類は「ー」</span></p>'+
-      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="判定結果の日本語をコピー">日本語コピー</button></div>'+
+      '<span class="result-badge">' + L("判定結果 — ここで終わり","Hasil penentuan — selesai di sini") + '</span>'+
+      '<div class="result-head"><p class="result-main">'+daiJp+' <span class="paren">' + L("／ 小分類は「ー」","/ Jenis pekerjaan: ー") + '</span></p>'+
+      '<button class="copy-jp result-copy js-copy-jp-side" type="button" aria-label="' + L("判定結果の日本語をコピー","Salin hasil dalam bahasa Jepang") + '">' + L("日本語コピー","Salin JP") + '</button></div>'+
       '<p class="result-id">'+daiId+' / Jenis pekerjaan: ー / Penghasilan: ー</p>'+
-      '<div class="why"><h3>なぜ？ / Kenapa?</h3><p>'+why+'</p></div>'+
-      '<div class="writebox"><span class="lab">履歴書には、こう書く / Tulis di CV seperti ini</span>'+
-      '<div class="dashline"><span class="k">職業／その他（大分類）</span><span class="v">'+daiJp+'<br><span class="id">'+daiId+'</span></span></div>'+
-      '<div class="dashline"><span class="k">職種（小分類）</span><span class="v">ー</span></div>'+
-      '<div class="dashline"><span class="k">月収</span><span class="v">ー</span></div></div>'+
+      '<div class="why"><h3>' + L("なぜ？","Kenapa?") + '</h3><p>'+why+'</p></div>'+
+      '<div class="writebox"><span class="lab">' + L("履歴書には、こう書く","Tulis di CV seperti ini") + '</span>'+
+      '<div class="dashline"><span class="k">' + L("職業／その他（大分類）","Pekerjaan / Lainnya (kelompok besar)") + '</span><span class="v">'+daiJp+(LANG==="id" ? '<br><span class="id">'+daiId+'</span>' : '')+'</span></div>'+
+      '<div class="dashline"><span class="k">' + L("職種（小分類）","Jenis pekerjaan") + '</span><span class="v">ー</span></div>'+
+      '<div class="dashline"><span class="k">' + L("月収","Penghasilan bulanan") + '</span><span class="v">ー</span></div></div>'+
       '<p class="copied" id="copiedMsg"></p>'+
       '<div class="wiz-nav" style="margin-top:8px">'+
-      '<button class="btn jp" id="copyJpBtn" type="button">日本語だけコピー</button>'+
-      '<button class="btn primary" id="copyBtn" type="button">コピーする / Salin</button>'+
-      '<button class="btn" id="againBtn" type="button">別の人も調べる / Cek orang lain</button></div>';
+      '<button class="btn jp" id="copyJpBtn" type="button">' + L("日本語だけコピー","Salin bahasa Jepang saja") + '</button>'+
+      '<button class="btn primary" id="copyBtn" type="button">' + L("コピーする","Salin") + '</button>'+
+      '<button class="btn" id="againBtn" type="button">' + L("別の人も調べる","Cek orang lain") + '</button></div>';
     stage.innerHTML = html;
     wireResult(copyText, jpText);
   }
@@ -1501,7 +1646,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
   Object.keys(HW_DAI).sort().forEach(function(code){
     var o = document.createElement("option");
     o.value = code;
-    o.textContent = code + " " + HW_DAI[code].jp + " / " + HW_DAI[code].id;
+    o.textContent = code + " " + HW_DAI[code].jp;
     hwDaiEl.appendChild(o);
   });
   function hwExpandQuery(q){
@@ -1521,10 +1666,10 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
       var hay = it.c + " " + it.n + " " + (HW_CHU[it.m]||"") + " " + (HW_DAI[it.d] ? HW_DAI[it.d].jp + " " + HW_DAI[it.d].id : "");
       return terms.some(function(t){ return t && hay.toLowerCase().indexOf(t.toLowerCase()) !== -1; });
     });
-    hwCountEl.innerHTML = "公式分類 <strong>全440種</strong> のうち <strong>"+matched.length+"種</strong> を表示中"+
-      ' <span class="id" style="display:inline">Menampilkan '+matched.length+' dari 440 jenis resmi</span>';
+    hwCountEl.innerHTML = L("公式分類 <strong>全440種</strong> のうち <strong>"+matched.length+"種</strong> を表示中",
+      "Menampilkan <strong>"+matched.length+"</strong> dari <strong>440 jenis resmi</strong>");
     if(!matched.length){
-      hwResultsEl.innerHTML = '<div class="hw-empty">見つかりませんでした。言葉を短くするか、大分類を「ぜんぶ」に戻してください。<span class="id" style="color:inherit;opacity:.75">Tidak ditemukan. Coba kata yang lebih pendek, atau kembalikan kelompok besar ke "semua".</span></div>';
+      hwResultsEl.innerHTML = '<div class="hw-empty">' + L("見つかりませんでした。言葉を短くするか、大分類を「ぜんぶ」に戻してください。","Tidak ditemukan. Coba kata yang lebih pendek, atau kembalikan kelompok besar ke \"semua\".") + '</div>';
       return;
     }
     var byDai = {};
@@ -1533,14 +1678,14 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     Object.keys(byDai).sort().forEach(function(d){
       var items = byDai[d];
       var open = (q || daiFilter) ? " open" : "";
-      html += '<details class="hw-dai"'+open+'><summary>'+d+' '+hwEsc(HW_DAI[d].jp)+' <span class="cnt">（'+items.length+'種）</span>'+
+      html += '<details class="hw-dai"'+open+'><summary>'+d+' '+hwEsc(HW_DAI[d].jp)+' <span class="cnt">' + L("（"+items.length+"種）","("+items.length+" jenis)") + '</span>'+
         '<span class="id">'+hwEsc(HW_DAI[d].id)+'</span></summary><div class="hw-dai-body">';
       var byChu = {};
       items.forEach(function(it){ (byChu[it.m] = byChu[it.m] || []).push(it); });
       Object.keys(byChu).sort().forEach(function(m){
         html += '<div class="hw-chu"><h4><span class="ccode">'+m+'</span> '+hwEsc(HW_CHU[m]||"")+'</h4><ul class="hw-list">';
         byChu[m].forEach(function(it){
-          html += '<li><span class="code">'+it.c+'</span><span class="hw-name">'+hwEsc(it.n)+'</span><button class="copy-small hw-copy" type="button" data-copy="'+hwEsc(it.c+' '+it.n)+'">日本語コピー</button></li>';
+          html += '<li><span class="code">'+it.c+'</span><span class="hw-name">'+hwEsc(it.n)+'</span><button class="copy-small hw-copy" type="button" data-copy="'+hwEsc(it.c+' '+it.n)+'">' + L("日本語コピー","Salin JP") + '</button></li>';
         });
         html += '</ul></div>';
       });
@@ -1558,7 +1703,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     copyGeneric(text, b);
   });
   function copyGeneric(text, btn){
-    function done(){ if(btn){ var old=btn.textContent; btn.textContent="コピー済み ✓"; btn.classList.add("done"); setTimeout(function(){ btn.textContent=old; btn.classList.remove("done"); },1600); } }
+    function done(){ if(btn){ btn.textContent=L("コピー済み ✓","Tersalin ✓"); btn.classList.add("done"); setTimeout(function(){ btn.textContent=L("日本語コピー","Salin JP"); btn.classList.remove("done"); },1600); } }
     function fallback(){
       var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
       document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(err){} document.body.removeChild(ta);
@@ -1569,12 +1714,12 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
 
   /* ---------- Job list table (51 + dai 12) with Japanese copy ---------- */
   var JOB_GROUPS = [
-    {title:"事務・企画・専門", items:["事務","経理","営業","企画","IT","管理","技術","専門（設計士）","専門（デザイナー）","専門（翻訳）","専門（研究）","専門（編集）","教育"]},
-    {title:"作る・建てる・運ぶ・掃除", items:["製造","包装","建設・建築","倉庫・物流","運転・運輸","自動車・機械整備","清掃","日雇い労働"]},
-    {title:"販売・飲食", items:["飲食料品販売","日用品販売","アパレル販売","家電販売","雑貨販売","果物販売","飲食サービス"]},
-    {title:"医療・福祉", items:["医療（医師）","医療（看護）","医療（助産師）","医療（薬剤）","医療（歯科）","福祉（介護）","福祉（保育）"]},
-    {title:"農業・畜産・林業・水産業", items:["農業（米）","農業（野菜）","農業（果物）","農業（香辛料）","農業（飲料原料）","農業（産業用作物）","畜産農業（養鶏）","畜産農業（養豚）","畜産農業（肉牛）","畜産農業（酪農）","林業","水産業"]},
-    {title:"理容・美容／警備／運転（専門）", items:["理容・美容","警備","トラック運転","バス・タクシー運転"]}
+    {title:"事務・企画・専門", titleId:"Administrasi, perencanaan & profesional", items:["事務","経理","営業","企画","IT","管理","技術","専門（設計士）","専門（デザイナー）","専門（翻訳）","専門（研究）","専門（編集）","教育"]},
+    {title:"作る・建てる・運ぶ・掃除", titleId:"Membuat, membangun, mengantar & membersihkan", items:["製造","包装","建設・建築","倉庫・物流","運転・運輸","自動車・機械整備","清掃","日雇い労働"]},
+    {title:"販売・飲食", titleId:"Penjualan & makanan", items:["飲食料品販売","日用品販売","アパレル販売","家電販売","雑貨販売","果物販売","飲食サービス"]},
+    {title:"医療・福祉", titleId:"Medis & kesejahteraan", items:["医療（医師）","医療（看護）","医療（助産師）","医療（薬剤）","医療（歯科）","福祉（介護）","福祉（保育）"]},
+    {title:"農業・畜産・林業・水産業", titleId:"Pertanian, peternakan, kehutanan & perikanan", items:["農業（米）","農業（野菜）","農業（果物）","農業（香辛料）","農業（飲料原料）","農業（産業用作物）","畜産農業（養鶏）","畜産農業（養豚）","畜産農業（肉牛）","畜産農業（酪農）","林業","水産業"]},
+    {title:"理容・美容／警備／運転（専門）", titleId:"Tata rambut & kecantikan / Keamanan / Mengemudi (khusus)", items:["理容・美容","警備","トラック運転","バス・タクシー運転"]}
   ];
   var jobSearchEl = document.getElementById("jobSearch");
   var jobListWrap = document.getElementById("jobListWrap");
@@ -1596,20 +1741,20 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
         if(q && hay.indexOf(q) === -1) return;
         shown++;
         var detailInner = shoWhyHTML(name) + shoExamplesHTML(name) + shoHwHTML(name);
-        rows += '<div class="job-item"><div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+'</div><div class="idn">'+escHtml(idn)+'</div>'+(hw ? '<div class="hwcode">公式 '+escHtml(hw[0])+' '+escHtml(hw[1])+'</div>' : '')+'</div><button class="detail-btn job-detail-btn" type="button" aria-expanded="false">中身を見る</button><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div><div class="job-detail" hidden>'+detailInner+'</div></div>';
+        rows += '<div class="job-item"><div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+'</div><div class="idn">'+escHtml(idn)+'</div>'+(hw ? '<div class="hwcode">'+L("公式 ","Resmi ")+escHtml(hw[0])+' '+escHtml(hw[1])+'</div>' : '')+'</div><button class="detail-btn job-detail-btn" type="button" aria-expanded="false">'+L("中身を見る","Lihat isi")+'</button><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">'+L("日本語コピー","Salin JP")+'</button></div><div class="job-detail" hidden>'+detailInner+'</div></div>';
       });
-      if(rows) html += '<div class="job-group"><h3>'+escHtml(g.title)+'</h3><div class="job-rows">'+rows+'</div></div>';
+      if(rows) html += '<div class="job-group"><h3>'+escHtml(L(g.title, g.titleId || g.title))+'</h3><div class="job-rows">'+rows+'</div></div>';
     });
-    if(!shown) html = '<div class="hw-empty">見つかりませんでした。言葉を短くしてください。<span class="id" style="color:inherit;opacity:.75">Tidak ditemukan. Coba kata yang lebih pendek.</span></div>';
+    if(!shown) html = '<div class="hw-empty">' + L("見つかりませんでした。言葉を短くしてください。","Tidak ditemukan. Coba kata yang lebih pendek.") + '</div>';
     jobListWrap.innerHTML = html;
-    if(jobCountEl) jobCountEl.innerHTML = "小分類 <strong>全51こ</strong> のうち <strong>"+shown+"こ</strong> を表示中 <span class='id' style='display:inline'>Menampilkan "+shown+" dari 51</span>";
+    if(jobCountEl) jobCountEl.innerHTML = L("小分類 <strong>全51こ</strong> のうち <strong>"+shown+"こ</strong> を表示中","Menampilkan <strong>"+shown+"</strong> dari <strong>51 isi pekerjaan</strong>");
   }
   function renderDaiList(){
     if(!daiListWrap) return;
     var html = "";
     Object.keys(DAI_ID).forEach(function(name){
       var isDash = ["専業主婦","専業主夫","小学生","中学生","高校生","大学生","死亡","なし"].indexOf(name) !== -1;
-      html += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+(isDash ? '（→ ー）' : '')+'</div><div class="idn">'+escHtml(DAI_ID[name])+(isDash ? ' / Jenis pekerjaan: ー' : '')+'</div></div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">日本語コピー</button></div>';
+      html += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+(isDash ? '（→ ー）' : '')+'</div><div class="idn">'+escHtml(DAI_ID[name])+(isDash ? ' / Jenis pekerjaan: ー' : '')+'</div></div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">'+L("日本語コピー","Salin JP")+'</button></div>';
     });
     daiListWrap.innerHTML = html;
   }
@@ -1625,7 +1770,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
         var willOpen = det.hidden;
         det.hidden = !willOpen;
         db.setAttribute("aria-expanded", willOpen ? "true" : "false");
-        db.textContent = willOpen ? "中身を閉じる" : "中身を見る";
+        db.textContent = willOpen ? L("中身を閉じる","Tutup isi") : L("中身を見る","Lihat isi");
       }
       return;
     }
@@ -1640,19 +1785,23 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     if(shoDetailEl){ shoDetailEl.hidden = true; shoDetailEl.innerHTML = ""; }
     if(activeChip){ activeChip.classList.remove("active"); activeChip.setAttribute("aria-pressed","false"); activeChip = null; }
   }
+  function renderShoDetail(name){
+    if(!shoDetailEl) return;
+    var idn = SHO_ID[name] || "";
+    shoDetailEl.innerHTML =
+      '<div class="sd-head"><div><h3>' + escHtml(name) + '</h3><p class="sd-id">' + escHtml(idn) + '</p></div>' +
+      '<button type="button" class="sd-close" aria-label="' + L("閉じる","Tutup") + '">×</button></div>' +
+      shoWhyHTML(name) + shoExamplesHTML(name) + shoHwHTML(name) +
+      '<div class="sd-actions"><button type="button" class="copy-jp sd-copy" data-copy="' + escHtml(name) + '">' + L("日本語コピー","Salin JP") + '</button></div>';
+    shoDetailEl.hidden = false;
+  }
   function openShoDetail(name, chip){
     if(!shoDetailEl) return;
     if(activeChip === chip){ closeShoDetail(); return; }
     if(activeChip){ activeChip.classList.remove("active"); activeChip.setAttribute("aria-pressed","false"); }
     activeChip = chip;
     if(chip){ chip.classList.add("active"); chip.setAttribute("aria-pressed","true"); }
-    var idn = SHO_ID[name] || "";
-    shoDetailEl.innerHTML =
-      '<div class="sd-head"><div><h3>' + escHtml(name) + '</h3><p class="sd-id">' + escHtml(idn) + '</p></div>' +
-      '<button type="button" class="sd-close" aria-label="閉じる / Tutup">×</button></div>' +
-      shoWhyHTML(name) + shoExamplesHTML(name) + shoHwHTML(name) +
-      '<div class="sd-actions"><button type="button" class="copy-jp sd-copy" data-copy="' + escHtml(name) + '">日本語コピー</button></div>';
-    shoDetailEl.hidden = false;
+    renderShoDetail(name);
     shoDetailEl.scrollIntoView({behavior:"smooth", block:"nearest"});
   }
   document.querySelectorAll(".chip-btn[data-sho]").forEach(function(chip){
@@ -1672,7 +1821,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     var a = ans.querySelector(".a"); if(!a) return;
     var txt = a.textContent.trim();
     var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "copy-jp"; btn.textContent = "日本語コピー";
+    btn.type = "button"; btn.className = "copy-jp practice-copy"; btn.textContent = L("日本語コピー","Salin JP");
     btn.addEventListener("click", function(){ if(window.__copyGeneric) window.__copyGeneric(txt, btn); });
     ans.appendChild(btn);
   });
@@ -1691,7 +1840,200 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     .observe(backBtn, {attributes:true, attributeFilter:["disabled"]});
   thumbBack.disabled = backBtn.disabled;
 
-  render();
+  /* ---------- language switch: static text + re-render dynamic parts ----------
+     Switching never resets the wizard: state/history/current are untouched,
+     render() just redraws the current step (or result) in the new language. */
+  var _origCache = {};
+  function swapAll(sel, vals){
+    document.querySelectorAll(sel).forEach(function(el, i){
+      var key = sel + "#" + i;
+      if(!(key in _origCache)) _origCache[key] = el.innerHTML;
+      var orig = _origCache[key];
+      if(LANG !== "id"){ el.innerHTML = orig; return; }
+      var v = Array.isArray(vals) ? vals[i] : vals;
+      if(v === "auto"){
+        var tmp = document.createElement("div"); tmp.innerHTML = orig;
+        var idEl = tmp.querySelector(".id");
+        el.innerHTML = idEl ? idEl.innerHTML : orig;
+      } else if(typeof v === "function"){ el.innerHTML = v(el, orig, i); }
+      else if(v != null){ el.innerHTML = v; }
+    });
+  }
+  var CASE_ANS_ID = [
+    "Karena tidak menanam, ini bukan pertanian. Tokonya sendiri jadi wiraswasta, dan yang dijual makanan, jadi penjualan makanan & minuman.",
+    "Orang yang menanam dan menjual memilih satu yang utama. Waktu menanam lebih lama, jadi pertanian; yang ditanam jeruk (buah), jadi 農業（果物）. Kalau waktu menjual lebih lama, jeruk adalah buah, jadi penjualan buah.",
+    "Di kelompok besar CV tidak ada \"part-time\", jadi pekerjaan waktu singkat masuk kelompok besar \"Lainnya\". Kasir juga termasuk penjualan; tidak ada jenis pekerjaan terpisah bernama kasir. Minimarket menjual banyak jenis barang, jadi penjualan barang umum.",
+    "Begitu memilih \"高校生\" di kelompok besar, selesai. Isi pekerjaan tidak dipilih — tulis ー, penghasilan juga ー. Anak TK juga sama.",
+    "Begitu memilih \"専業主婦\" di kelompok besar, selesai. Isi pekerjaan dan penghasilan ditulis ー. Bapak rumah tangga juga sama.",
+    "Memasak, mengantar makanan, dan menerima pesanan semuanya digabung jadi satu: layanan makanan.",
+    "Membesarkan hewan adalah peternakan. Yang dibesarkan ayam, jadi 畜産農業（養鶏）. Tanaman masuk pertanian, hewan masuk peternakan, lalu dibagi menurut tanaman / hewannya.",
+    "Pertanian dibagi menurut tanamannya. Yang ditanam padi, jadi 農業（米）. Jangan hanya menulis \"農業\".",
+    "Hewan dibagi menurut jenis hewannya. Yang dibesarkan babi, jadi 畜産農業（養豚）.",
+    "Kopi adalah bahan minuman, jadi 農業（飲料原料）. Bukan buah-buahan.",
+    "Sapi untuk susu adalah sapi perah. Dibedakan dari sapi untuk daging (sapi potong).",
+    "Pekerjaan membuat barang adalah produksi. Pakaian, makanan, atau mesin — kalau membuat, itu produksi.",
+    "Gerobak atau toko sama saja. Cara menjual tidak berpengaruh. Yang dijual minuman, jadi penjualan makanan & minuman.",
+    "Penghapus dan alat tulis adalah kebutuhan sehari-hari. Ditentukan dari barang yang dijual, jadi penjualan kebutuhan sehari-hari.",
+    "Pekerjaan memotong / menata rambut dan perawatan kecantikan adalah tata rambut & kecantikan.",
+    "Pekerjaan menjaga keamanan gedung dan orang adalah satpam / keamanan. Dibedakan dari kebersihan.",
+    "Mengemudikan truk mengantar barang adalah pengemudi truk. Dibedakan dari pekerjaan mengantar orang.",
+    "Mengemudikan bus / taksi mengantar orang adalah pengemudi bus / taksi.",
+    "Dipekerjakan perusahaan secara full-time, pekerjaannya perawatan dengan keahlian khusus. Jadi karyawan (teknik)."
+  ];
+  function applyLang(lang){
+    LANG = lang;
+    document.body.classList.toggle("lang-id", LANG === "id");
+    document.body.classList.toggle("lang-ja", LANG !== "id");
+    document.documentElement.lang = LANG === "id" ? "id" : "ja";
+    document.title = L("職種選びチャート","Bagan Memilih Jenis Pekerjaan");
+    document.getElementById("langJa").setAttribute("aria-pressed", LANG === "id" ? "false" : "true");
+    document.getElementById("langId").setAttribute("aria-pressed", LANG === "id" ? "true" : "false");
+
+    swapAll("h1", "Bagan Memilih Jenis Pekerjaan");
+    swapAll(".lead", "auto");
+    swapAll(".site-nav a", ["Cara Menentukannya","Bagan Penentuan","Kalau Bingung","Latihan","Lampiran"]);
+    swapAll("#startBtn", "Jawab pertanyaan, tentukan jenis pekerjaanmu");
+    swapAll(".sec-title", [
+      '<span class="sec-no">01</span>Kalau Bingung Cara Menentukan Jenis Pekerjaan',
+      '<span class="sec-no">02</span>Bagan Penentuan',
+      '<span class="sec-no">03</span>Kalau Bingung',
+      '<span class="sec-no">04</span>Latihan',
+      '<span class="sec-no">05</span>Lampiran']);
+    swapAll(".sub-title", [
+      "Jenis pekerjaan dipikirkan dalam 2 bagian.",
+      "Kalau bingung, ingat 4 hal ini saja.",
+      "Mulai dari memilih \"versi sederhana\" ini.",
+      "Daftar jenis pekerjaan yang sesuai.",
+      "Versi lengkap: cari dari 440 jenis resmi."]);
+    swapAll(".stepbox .no", ["STEP 1 ・ Kelompok besar","STEP 2 ・ Isi pekerjaan"]);
+    swapAll(".stepbox h2", ["Pertama, pilih kelompok besar","Lalu, pilih isi pekerjaan"]);
+    swapAll(".stepbox p", "auto");
+    swapAll(".equals", 'Kelompok besar (cara bekerja / status)<span>→</span> Isi pekerjaan<span>＝</span> Jenis pekerjaan');
+    swapAll(".cvbox h2", "Di CV, tulis seperti ini");
+    swapAll(".cvbox > p", ["auto",
+      "Tabel di atas adalah cara menulis di <strong>susunan keluarga</strong>. Di kolom jenis pekerjaan pada <strong>riwayat kerja</strong> CV, tulis jadi satu seperti 「自営業（農業-果物）」. Jangan pakai kurung di dalam kurung — gabungkan dengan tanda \"-\"."]);
+    swapAll(".cvrow.head span", ["Pekerjaan / Lainnya (kelompok besar)","Jenis pekerjaan","Penghasilan bulanan"]);
+    document.querySelectorAll(".cvrow span[data-lab]").forEach(function(el){
+      if(!el.dataset.labJa) el.dataset.labJa = el.getAttribute("data-lab");
+      var map = {"大分類":"Kelompok besar","小分類（職種）":"Jenis pekerjaan","月収":"Penghasilan"};
+      el.setAttribute("data-lab", LANG === "id" ? (map[el.dataset.labJa] || el.dataset.labJa) : el.dataset.labJa);
+      if(el.dataset.labJa === "月収" && (el.textContent.trim() === "実際の金額" || el.textContent.trim() === "Jumlah sebenarnya")){
+        el.textContent = L("実際の金額","Jumlah sebenarnya");
+      }
+    });
+    swapAll("p.sub", ["auto",
+      "Dasar untuk CV: 12 kelompok besar (sama dengan menu CV) × 51 isi pekerjaan. Pilih kelompok besar dulu, baru isi pekerjaannya. Jangan membuat nama baru sendiri. Pekerjaan rinci yang tidak ada di sini, cari di versi lengkap (440 jenis resmi) di bawah. Tapi kalau kelompok besarnya berupa status (8 pilihan berwarna di bawah), isi pekerjaan tidak dipilih — tulis \"ー\", penghasilan juga \"ー\".",
+      "Daftar lengkap 51 isi pekerjaan dari bagan. Saat menulis di CV, gunakan nama bahasa Jepang ini apa adanya. Tekan \"Lihat isi\" di setiap baris untuk melihat pekerjaan konkret yang masuk ke jenis itu. Tekan \"Salin JP\" untuk menyalin nama pekerjaannya dalam bahasa Jepang saja.",
+      "auto", "auto"]);
+    swapAll(".rule h3", [
+      "Kalau memilih kelompok besar berupa \"status\", selesai di situ",
+      "Penjualan dibagi menurut barangnya, cara menjual tidak berpengaruh",
+      "Hanya yang menanam yang disebut \"pertanian\", dibagi menurut tanaman / hewan",
+      "Kalau mengerjakan dua hal, pilih satu yang utama saja"]);
+    swapAll(".rule p", "auto");
+    swapAll(".listcard h3", [
+      "Kelompok besar = cara bekerja / status (12)",
+      "Isi pekerjaan = isi kerja (51)",
+      "Daftar kelompok besar (12) — dengan Salin JP"]);
+    swapAll(".listcard .chip:not(.chip-btn)", function(el, orig){
+      var tmp = document.createElement("div"); tmp.innerHTML = orig;
+      var sm = tmp.querySelector("small");
+      return sm ? sm.textContent : orig;
+    });
+    swapAll(".listcard > p", ["auto",
+      "<strong>Ketuk salah satu untuk melihat isinya.</strong> Kamu bisa tahu pekerjaan apa saja yang masuk ke jenis itu.",
+      "auto"]);
+    document.querySelectorAll(".chip-btn[data-sho]").forEach(function(chip){
+      var name = chip.getAttribute("data-sho");
+      chip.textContent = L(name, SHO_ID[name] || name);
+    });
+    swapAll(".case .story", function(el){
+      var sib = el.nextElementSibling;
+      return sib ? sib.textContent : el.textContent;
+    });
+    document.querySelectorAll(".case .reveal").forEach(function(b){
+      b.textContent = L("答えを見る","Lihat jawaban");
+    });
+    swapAll(".case .ans p", CASE_ANS_ID);
+    document.querySelectorAll(".practice-copy").forEach(function(b){
+      if(!b.classList.contains("done")) b.textContent = L("日本語コピー","Salin JP");
+    });
+    swapAll(".srcbox h3", "Sumber dan bacaan lanjutan");
+    swapAll(".srcbox p", ["auto",
+      'Dokumen resmi: <a href="https://www.mhlw.go.jp/web/t_doc?dataId=00tc6704&dataType=1" target="_blank" rel="noopener">厚生労働省編職業分類の改定について（厚生労働省）</a>',
+      'Melihat isi pekerjaan: <a href="https://shigoto.mhlw.go.jp/User/PersonalUse" target="_blank" rel="noopener">職業情報提供サイト jobtag（厚生労働省）</a> — situs untuk melihat isi pekerjaan dan orang yang cocok.',
+      "auto"]);
+    swapAll("footer",
+      'Kalau bingung, kembali ke bagan di atas dan jawab lagi pertanyaannya.<br>' +
+      'Sumber klasifikasi: <a href="https://www.mhlw.go.jp/web/t_doc?dataId=00tc6704&dataType=1" target="_blank" rel="noopener">厚生労働省編職業分類（令和4年改定）</a> / ' +
+      '<a href="https://shigoto.mhlw.go.jp/User/PersonalUse" target="_blank" rel="noopener">jobtag</a>');
+
+    backBtn.textContent = L("← もどる","← Kembali");
+    resetBtn.textContent = L("最初から","Ulang dari awal");
+    document.getElementById("thumbBack").textContent = L("← もどる","← Kembali");
+    document.getElementById("thumbStart").textContent = L("判定する","Tentukan");
+    document.getElementById("thumbReset").textContent = L("最初から","Ulang dari awal");
+    document.querySelector(".site-nav").setAttribute("aria-label", L("目次","Daftar isi"));
+    document.querySelector(".thumbbar").setAttribute("aria-label", L("携帯用メニュー","Menu ponsel"));
+    document.querySelector(".cvtable").setAttribute("aria-label", L("CVの書き方","Cara menulis di CV"));
+    if(jobSearchEl){
+      jobSearchEl.placeholder = L("職種を探す（例：販売、農業、介護）","Cari jenis pekerjaan (mis. penjualan, pertanian, caregiver)");
+      jobSearchEl.setAttribute("aria-label", L("職種一覧を検索","Cari daftar jenis pekerjaan"));
+    }
+    hwSearchEl.placeholder = L("言葉で探す（例：販売、介護、運転、045-06）","Cari dengan kata (mis. jual, perawatan, sopir, 045-06)");
+    hwSearchEl.setAttribute("aria-label", L("公式分類を検索","Cari klasifikasi resmi"));
+    hwDaiEl.setAttribute("aria-label", L("大分類で絞り込む","Saring menurut kelompok besar"));
+    var daiVal = hwDaiEl.value;
+    hwDaiEl.innerHTML = "";
+    var firstOpt = document.createElement("option");
+    firstOpt.value = "";
+    firstOpt.textContent = L("大分類ぜんぶ（15）","Semua kelompok besar (15)");
+    hwDaiEl.appendChild(firstOpt);
+    Object.keys(HW_DAI).sort().forEach(function(code){
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = code + " " + L(HW_DAI[code].jp, HW_DAI[code].id);
+      hwDaiEl.appendChild(o);
+    });
+    hwDaiEl.value = daiVal;
+
+    /* preserve open details across the re-render */
+    var openJobs = [];
+    document.querySelectorAll(".job-item").forEach(function(item){
+      var det = item.querySelector(".job-detail");
+      var jp = item.querySelector(".jp");
+      if(det && !det.hidden && jp) openJobs.push(jp.textContent);
+    });
+    var openHw = [];
+    document.querySelectorAll("details.hw-dai[open] > summary").forEach(function(sm){
+      openHw.push(sm.textContent.trim().split(/\s+/)[0]);
+    });
+
+    render();
+    hwRender();
+    renderJobList();
+    renderDaiList();
+    if(activeChip) renderShoDetail(activeChip.getAttribute("data-sho"));
+
+    document.querySelectorAll(".job-item").forEach(function(item){
+      var jp = item.querySelector(".jp");
+      if(jp && openJobs.indexOf(jp.textContent) !== -1){
+        var det = item.querySelector(".job-detail");
+        var btn = item.querySelector(".job-detail-btn");
+        if(det) det.hidden = false;
+        if(btn){ btn.setAttribute("aria-expanded","true"); btn.textContent = L("中身を閉じる","Tutup isi"); }
+      }
+    });
+    document.querySelectorAll("details.hw-dai > summary").forEach(function(sm){
+      if(openHw.indexOf(sm.textContent.trim().split(/\s+/)[0]) !== -1){
+        sm.parentElement.setAttribute("open","");
+      }
+    });
+  }
+  document.getElementById("langJa").addEventListener("click", function(){ if(LANG !== "ja") applyLang("ja"); });
+  document.getElementById("langId").addEventListener("click", function(){ if(LANG !== "id") applyLang("id"); });
+
+  applyLang("ja");
 })();
 
 /* Service Worker: GitHub Pages など通常のhttps配信でのみ登録する。
