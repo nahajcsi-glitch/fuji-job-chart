@@ -507,8 +507,8 @@
     <p class="job-count" id="jobCount"></p>
     <div id="jobListWrap"></div>
     <div class="listcard" style="margin-top:14px">
-      <h3>大分類の一覧（12こ）— 日本語コピー付き</h3>
-      <p style="margin:0 0 10px;font-size:.9rem;color:var(--ink2)">大分類だけをコピーしたいときはこちら。状態の8つは、小分類と月収に「ー」と書きます。<span class="id">Untuk menyalin kelompok besar saja. 8 status ditulis "ー" untuk jenis pekerjaan dan penghasilan.</span></p>
+      <h3>大分類の一覧（12こ）</h3>
+      <p style="margin:0 0 10px;font-size:.9rem;color:var(--ink2)">状態の8つは、小分類と月収に「ー」と書きます。<span class="id">8 status ditulis "ー" untuk jenis pekerjaan dan penghasilan.</span></p>
       <div class="job-rows" id="daiListWrap"></div>
     </div>
   </div>
@@ -1593,7 +1593,7 @@
     var html = "";
     Object.keys(DAI_ID).forEach(function(name){
       var isDash = ["専業主婦","専業主夫","小学生","中学生","高校生","大学生","死亡","なし"].indexOf(name) !== -1;
-      html += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+(isDash ? '（→ ー）' : '')+'</div><div class="idn">'+escHtml(DAI_ID[name])+(isDash ? ' / Jenis pekerjaan: ー' : '')+'</div></div><button class="copy-jp job-copy" type="button" data-copy="'+escHtml(name)+'">'+L("日本語コピー","Salin JP")+'</button></div>';
+      html += '<div class="job-row"><div class="jn"><div class="jp">'+escHtml(name)+(isDash ? '（→ ー）' : '')+'</div><div class="idn">'+escHtml(DAI_ID[name])+(isDash ? ' / Jenis pekerjaan: ー' : '')+'</div></div></div>';
     });
     daiListWrap.innerHTML = html;
   }
@@ -1650,10 +1650,6 @@
     if(e.target.closest && e.target.closest(".sd-close")){ closeShoDetail(); return; }
     var cb = e.target.closest ? e.target.closest(".sd-copy") : null;
     if(cb && window.__copyGeneric) window.__copyGeneric(cb.getAttribute("data-copy")||"", cb);
-  });
-  if(daiListWrap) daiListWrap.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest(".job-copy") : null; if(!b) return;
-    if(window.__copyGeneric) window.__copyGeneric(b.getAttribute("data-copy")||"", b);
   });
   /* practice answers: add Japanese copy button where a job name is shown */
   document.querySelectorAll(".case .ans").forEach(function(ans){
@@ -1771,7 +1767,7 @@
     swapAll(".listcard h3", [
       "Kelompok besar = cara bekerja / status (12)",
       "Isi pekerjaan = isi kerja (51)",
-      "Daftar kelompok besar (12) — dengan Salin JP"]);
+      "Daftar kelompok besar (12)"]);
     swapAll(".listcard .chip:not(.chip-btn)", function(el, orig){
       var tmp = document.createElement("div"); tmp.innerHTML = orig;
       var sm = tmp.querySelector("small");
