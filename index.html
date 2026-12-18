@@ -420,14 +420,14 @@
       <span class="id">Tulis dari kiri ke kanan. Kalau kelompok besarnya berupa status, bagan berhenti di situ: jenis pekerjaan dan penghasilan bulanan sama-sama ditulis "ー". Pelajar dan anak TK juga sama.</span></p>
     <div class="cvtable" role="table" aria-label="CVの書き方">
       <div class="cvrow head"><span>職業／その他（大分類）<small>Pekerjaan / Lainnya</small></span><span>職種（小分類）<small>Jenis Pekerjaan</small></span><span>月収<small>Penghasilan</small></span></div>
-      <div class="cvrow"><span data-lab="大分類">自営業<small>Wiraswasta</small></span><span data-lab="小分類（職種）">農業（果物）<small>Pertanian (Buah-buahan)</small></span><span data-lab="月収">実際の金額</span></div>
+      <div class="cvrow"><span data-lab="大分類">自営業<small>Wiraswasta</small></span><span data-lab="小分類（職種）">農業-果物<small>Pertanian - Buah-buahan</small></span><span data-lab="月収">実際の金額</span></div>
       <div class="cvrow"><span data-lab="大分類">会社員<small>Karyawan</small></span><span data-lab="小分類（職種）">技術<small>Teknik</small></span><span data-lab="月収">実際の金額</span></div>
       <div class="cvrow"><span data-lab="大分類">高校生<small>Siswa SMA</small></span><span data-lab="小分類（職種）" class="dash">ー</span><span data-lab="月収" class="dash">ー</span></div>
       <div class="cvrow"><span data-lab="大分類">専業主婦<small>Ibu rumah tangga</small></span><span data-lab="小分類（職種）" class="dash">ー</span><span data-lab="月収" class="dash">ー</span></div>
       <div class="cvrow"><span data-lab="大分類">死亡<small>Meninggal Dunia</small></span><span data-lab="小分類（職種）" class="dash">ー</span><span data-lab="月収" class="dash">ー</span></div>
     </div>
-    <p style="margin:12px 0 0">上の表は<strong>家族構成</strong>の書き方です。履歴書の<strong>職歴</strong>の職種欄には、まとめて「自営業（農業-果物）」のように書きます。括弧の中に括弧は入れず、「-」でつなぎます。
-      <span class="id">Tabel di atas adalah cara menulis di susunan keluarga. Di kolom jenis pekerjaan pada riwayat kerja CV, tulis jadi satu seperti "Wiraswasta (Pertanian - Buah-buahan)" — tanpa kurung di dalam kurung, digabung dengan tanda "-".</span></p>
+    <p style="margin:12px 0 0">上の表は<strong>家族構成</strong>の書き方です。職種は括弧ではなく「農業-果物」のように「-」でつなぎます。履歴書の<strong>職歴</strong>の職種欄には、まとめて「自営業（農業-果物）」のように書きます。
+      <span class="id">Tabel di atas adalah cara menulis di susunan keluarga. Jenis pekerjaan digabung dengan tanda "-", seperti "Pertanian - Buah-buahan", bukan kurung. Di kolom jenis pekerjaan pada riwayat kerja CV, tulis jadi satu seperti "Wiraswasta (Pertanian - Buah-buahan)".</span></p>
   </div>
 <div class="block">
     <h3 class="sub-title">迷ったら、この4つだけ思い出す。</h3>
@@ -1415,8 +1415,9 @@
     });
   }
 
-  /* 組み合わせ表示では、小分類の括弧をハイフンに変える（例：農業（米）→農業-米）。
-     職種単体（家族構成の職種欄・一覧表・チップ）は括弧つきのまま使う。 */
+  /* 職歴の組み合わせ表示と家族構成の職種欄では、小分類の括弧をハイフンに変える
+     （例：農業（米）→農業-米、福祉（介護）→福祉-介護）。細分がない小分類はそのまま。
+     一覧表・チップなどの職種単体は括弧つきのまま使う。 */
   function shoComboJp(shoJp){ return shoJp ? shoJp.replace("（","-").replace(/）$/,"") : shoJp; }
   function shoComboId(shoId){ return shoId ? shoId.replace(" ("," - ").replace(/\)$/,"") : shoId; }
 
@@ -1426,7 +1427,7 @@
     var comboShoJp = shoComboJp(shoJp);
     var fullJp = shoJp ? daiJp + "（" + comboShoJp + "）" : daiJp;
     var fullId = shoJp ? daiId + " (" + shoComboId(shoId) + ")" : daiId;
-    var familyText = shoJp ? "職業／その他：" + daiJp + "／職種：" + shoJp : "";
+    var familyText = shoJp ? "職業／その他：" + daiJp + "／職種：" + comboShoJp : "";
     /* the Japanese result stays Japanese in both languages; Indonesian is only a gloss */
     var html =
       '<span class="result-badge">' + L("判定結果","Hasil penentuan") + '</span>'+
@@ -1442,7 +1443,7 @@
         '<div class="writebox family"><div class="write-head"><span class="lab">' + L("家族構成には、こう書く","Di susunan keluarga, tulis seperti ini") + '</span>'+
         '<button class="copy-jp" id="copyFamilyBtn" type="button" aria-label="' + L("家族構成用の書き方を日本語でコピー","Salin cara menulis susunan keluarga dalam bahasa Jepang") + '">' + L("日本語コピー","Salin JP") + '</button></div>'+
         '<div class="dashline"><span class="k">' + L("職業／その他","Pekerjaan / Lainnya") + '</span><span class="v">' + L("「"+daiJp+"」を選択","Pilih 「"+daiJp+"」") + (LANG==="id" ? '<br><span class="id">'+daiId+'</span>' : '') + '</span></div>'+
-        '<div class="dashline"><span class="k">' + L("職種","Jenis pekerjaan") + '</span><span class="v">'+shoJp+(LANG==="id" ? '<br><span class="id">'+shoId+'</span>' : '')+'</span></div></div>';
+        '<div class="dashline"><span class="k">' + L("職種","Jenis pekerjaan") + '</span><span class="v">'+comboShoJp+(LANG==="id" ? '<br><span class="id">'+shoComboId(shoId)+'</span>' : '')+'</span></div></div>';
     } else {
       html += '<div class="writebox"><span class="lab">' + L("履歴書には、こう書く","Tulis di CV seperti ini") + '</span><br>'+
         '<span class="val">'+fullJp+'</span>'+(LANG==="id" ? '<br><span class="id">'+fullId+'</span>' : '')+'</div>';
@@ -1911,7 +1912,7 @@ var HW=[{"c":"001-01","n":"会社役員","d":"01","m":"001"},{"c":"001-99","n":"
     swapAll(".equals", 'Kelompok besar (cara bekerja / status)<span>→</span> Isi pekerjaan<span>＝</span> Jenis pekerjaan');
     swapAll(".cvbox h2", "Di CV, tulis seperti ini");
     swapAll(".cvbox > p", ["auto",
-      "Tabel di atas adalah cara menulis di <strong>susunan keluarga</strong>. Di kolom jenis pekerjaan pada <strong>riwayat kerja</strong> CV, tulis jadi satu seperti 「自営業（農業-果物）」. Jangan pakai kurung di dalam kurung — gabungkan dengan tanda \"-\"."]);
+      "Tabel di atas adalah cara menulis di <strong>susunan keluarga</strong>. Jenis pekerjaan digabung dengan tanda \"-\", seperti 「農業-果物」, bukan kurung. Di kolom jenis pekerjaan pada <strong>riwayat kerja</strong> CV, tulis jadi satu seperti 「自営業（農業-果物）」."]);
     swapAll(".cvrow.head span", ["Pekerjaan / Lainnya (kelompok besar)","Jenis pekerjaan","Penghasilan bulanan"]);
     document.querySelectorAll(".cvrow span[data-lab]").forEach(function(el){
       if(!el.dataset.labJa) el.dataset.labJa = el.getAttribute("data-lab");
