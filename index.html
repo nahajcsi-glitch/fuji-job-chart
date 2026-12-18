@@ -1427,7 +1427,8 @@
     var comboShoJp = shoComboJp(shoJp);
     var fullJp = shoJp ? daiJp + "（" + comboShoJp + "）" : daiJp;
     var fullId = shoJp ? daiId + " (" + shoComboId(shoId) + ")" : daiId;
-    var familyText = shoJp ? "職業／その他：" + daiJp + "／職種：" + comboShoJp : "";
+    /* 家族構成用のコピーは職種だけ（例：福祉-介護、農業-米、製造） */
+    var familyText = shoJp ? comboShoJp : "";
     /* the Japanese result stays Japanese in both languages; Indonesian is only a gloss */
     var html =
       '<span class="result-badge">' + L("判定結果","Hasil penentuan") + '</span>'+
